@@ -18,8 +18,8 @@ depends_on = None
 def upgrade():
     # Existing accounts were created before the typing sound existed;
     # enable it for them while letting them turn it off in Settings.
-    op.execute("UPDATE user_settings SET keyboard_sounds = 1")
+    op.execute("UPDATE user_settings SET keyboard_sounds = true")
 
 
 def downgrade():
-    op.execute("UPDATE user_settings SET keyboard_sounds = 0")
+    op.execute("UPDATE user_settings SET keyboard_sounds = false")
