@@ -8,9 +8,13 @@ BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
 
 def _normalize_db_uri(uri):
-    """Render/Heroku supply postgres://; SQLAlchemy 2 expects postgresql://."""
-    if uri and uri.startswith("postgres://"):
-        return "postgresql://" + uri[len("postgres://"):]
+    """Render/Heroku supply postgres://; pin to the installed psycopg2 driver."""
+    if not uri:
+        return uri
+    if uri.startswith("postgres://"):
+        return "postgresql+psycopg2://" + uri[len("postgres://"):]
+    if uri.startswith("postgresql://"):
+        return "postgresql+psycopg2://" + uri[len("postgresql://"):]
     return uri
 
 

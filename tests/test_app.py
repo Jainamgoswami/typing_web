@@ -217,8 +217,9 @@ def test_index_html_url_and_security_headers(client):
 
 def test_postgres_url_normalization():
     from config import _normalize_db_uri
-    assert _normalize_db_uri("postgres://u:p@host/db").startswith("postgresql://")
-    assert _normalize_db_uri("postgresql://u:p@host/db").startswith("postgresql://")
+    assert _normalize_db_uri("postgres://u:p@host/db").startswith("postgresql+psycopg2://")
+    assert _normalize_db_uri("postgresql://u:p@host/db").startswith("postgresql+psycopg2://")
+    assert _normalize_db_uri("postgresql+psycopg://u:p@host/db").startswith("postgresql+psycopg://")
     assert _normalize_db_uri("sqlite:///typeflow.db") == "sqlite:///typeflow.db"
 
 
