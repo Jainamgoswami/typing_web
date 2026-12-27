@@ -1,0 +1,70 @@
+﻿{% extends "base.html" %}
+{% block title %}Leaderboard - TYPEFLOW{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container-xl">
+    <div class="section-kicker">Community</div>
+    <h1 class="page-title">Leaderboard</h1>
+    <p class="page-subtitle">See top typists by period and difficulty. Only valid completed tests count.</p>
+  </div>
+</section>
+<section class="page-section-sm pt-0">
+  <div class="container-xl">
+    <div class="panel mb-4">
+      <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label">Period</label>
+          <select class="form-select" name="period">
+            <option value="daily" {{ 'selected' if period=='daily' else '' }}>Daily</option>
+            <option value="weekly" {{ 'selected' if period=='weekly' else '' }}>Weekly</option>
+            <option value="monthly" {{ 'selected' if period=='monthly' else '' }}>Monthly</option>
+            <option value="all" {{ 'selected' if period=='all' else '' }}>All-time</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Difficulty</label>
+          <select class="form-select" name="difficulty">
+            <option value="all" {{ 'selected' if difficulty=='all' else '' }}>All difficulties</option>
+            <option value="easy" {{ 'selected' if difficulty=='easy' else '' }}>Easy</option>
+            <option value="medium" {{ 'selected' if difficulty=='medium' else '' }}>Medium</option>
+            <option value="hard" {{ 'selected' if difficulty=='hard' else '' }}>Hard</option>
+            <option value="very_hard" {{ 'selected' if difficulty=='very_hard' else '' }}>Very Hard</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <button class="btn btn-primary-soft" type="submit">Apply</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel">
+      {% if entries %}
+      <div class="table-wrap">
+        <table class="table-clean">
+          <thead><tr><th>Rank</th><th>User</th><th>Best WPM</th><th>Accuracy</th><th>Difficulty</th><th>Tests</th></tr></thead>
+          <tbody>
+            {% for e in entries %}
+            <tr>
+              <td><span class="rank-num {{ 'top' if e.rank <= 3 else '' }}">{{ e.rank }}</span></td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="rank-num" style="background:var(--secondary); color:var(--primary);"><i class="fa-solid fa-user"></i></div>
+                  <span class="fw-semibold">{{ e.username }}</span>
+                </div>
+              </td>
+              <td class="fw-semibold">{{ "%.1f"|format(e.best_wpm) }}</td>
+              <td>{{ "%.1f"|format(e.accuracy) }}%</td>
+              <td>{{ e.difficulty|replace('_',' ')|title }}</td>
+              <td>{{ e.tests }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state"><i class="fa-solid fa-trophy"></i><p class="mb-0">No leaderboard entries yet for this filter.</p></div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

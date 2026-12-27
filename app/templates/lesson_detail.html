@@ -1,0 +1,95 @@
+﻿{% extends "base.html" %}
+{% block title %}{{ lesson.title }} - TYPEFLOW{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container-xl">
+    <div class="section-kicker">Lesson {{ lesson.order_index }}</div>
+    <h1 class="page-title">{{ lesson.title }}</h1>
+    <p class="page-subtitle">{{ lesson.description }}</p>
+  </div>
+</section>
+<section class="page-section-sm pt-0">
+  <div class="container-xl">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="panel">
+          <div class="lesson-content">
+            {{ lesson.content|safe }}
+          </div>
+
+          {% if lesson.practice_text %}
+          <div class="divider"></div>
+          <h3 class="h5 fw-bold">Practice text</h3>
+          <div class="p-3 rounded-3 mb-3" style="background:var(--bg-soft); border:1px solid var(--border); font-family:var(--mono); line-height:1.9;">{{ lesson.practice_text }}</div>
+          <form action="{{ url_for('typing.start_custom_test') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="custom_text" value="{{ lesson.practice_text }}">
+            <input type="hidden" name="difficulty" value="{{ lesson.difficulty }}">
+            <input type="hidden" name="language" value="english">
+            <input type="hidden" name="duration" value="60">
+            <button class="btn btn-primary-soft" type="submit">Practice this lesson</button>
+          </form>
+          {% endif %}
+        </div>
+
+        {% if 'keyboard' in lesson.slug or 'finger' in lesson.slug or 'home' in lesson.slug %}
+        <div class="panel mt-4">
+          <div class="panel-header"><div><h2 class="panel-title">Keyboard finger placement</h2><p class="panel-subtitle">Color-coded keys show which finger should press each key.</p></div></div>
+          <div class="keyboard-visual">
+            <div class="kb-row">
+              <div class="kb-key f-lp">`</div><div class="kb-key f-lp">1</div><div class="kb-key f-lr">2</div><div class="kb-key f-lm">3</div><div class="kb-key f-li">4</div><div class="kb-key f-li">5</div><div class="kb-key f-ri">6</div><div class="kb-key f-ri">7</div><div class="kb-key f-rm">8</div><div class="kb-key f-rr">9</div><div class="kb-key f-rp">0</div><div class="kb-key f-rp">-</div><div class="kb-key f-rp">=</div><div class="kb-key wide f-rp">Bksp</div>
+            </div>
+            <div class="kb-row">
+              <div class="kb-key wide f-lp">Tab</div><div class="kb-key f-lp">Q</div><div class="kb-key f-lr">W</div><div class="kb-key f-lm">E</div><div class="kb-key f-li">R</div><div class="kb-key f-li">T</div><div class="kb-key f-ri">Y</div><div class="kb-key f-ri">U</div><div class="kb-key f-rm">I</div><div class="kb-key f-rr">O</div><div class="kb-key f-rp">P</div><div class="kb-key f-rp">[</div><div class="kb-key f-rp">]</div><div class="kb-key f-rp">\</div>
+            </div>
+            <div class="kb-row">
+              <div class="kb-key wider f-lp">Caps</div><div class="kb-key f-lp">A</div><div class="kb-key f-lr">S</div><div class="kb-key f-lm">D</div><div class="kb-key f-li">F</div><div class="kb-key f-li">G</div><div class="kb-key f-ri">H</div><div class="kb-key f-ri">J</div><div class="kb-key f-rm">K</div><div class="kb-key f-rr">L</div><div class="kb-key f-rp">;</div><div class="kb-key f-rp">'</div><div class="kb-key wider f-rp">Enter</div>
+            </div>
+            <div class="kb-row">
+              <div class="kb-key wider f-lp">Shift</div><div class="kb-key f-lp">Z</div><div class="kb-key f-lr">X</div><div class="kb-key f-lm">C</div><div class="kb-key f-li">V</div><div class="kb-key f-li">B</div><div class="kb-key f-ri">N</div><div class="kb-key f-ri">M</div><div class="kb-key f-rm">,</div><div class="kb-key f-rr">.</div><div class="kb-key f-rp">/</div><div class="kb-key wider f-rp">Shift</div>
+            </div>
+            <div class="kb-row">
+              <div class="kb-key wide">Ctrl</div><div class="kb-key wide">Win</div><div class="kb-key wide">Alt</div><div class="kb-key space f-li">Space (Thumbs)</div><div class="kb-key wide">Alt</div><div class="kb-key wide">Win</div><div class="kb-key wide">Ctrl</div>
+            </div>
+          </div>
+          <div class="small-muted mt-2">Left hand: pinky (red), ring (orange), middle (yellow), index (green). Right hand: index (blue), middle (purple), ring (pink), pinky (red).</div>
+        </div>
+        {% endif %}
+      </div>
+      <div class="col-lg-4">
+        <div class="panel mb-4">
+          <div class="panel-header"><div><h2 class="panel-title">Lesson details</h2></div></div>
+          <div class="d-flex flex-column gap-2 small">
+            <div class="d-flex justify-content-between"><span class="text-muted">Difficulty</span><span class="fw-semibold">{{ lesson.difficulty|title }}</span></div>
+            <div class="d-flex justify-content-between"><span class="text-muted">Estimated time</span><span class="fw-semibold">{{ lesson.estimated_minutes }} min</span></div>
+            <div class="d-flex justify-content-between"><span class="text-muted">Status</span>
+              {% if lesson.id|string in completed %}<span class="badge-soft success">Completed</span>{% else %}<span class="badge-soft muted">Not completed</span>{% endif %}
+            </div>
+          </div>
+          <div class="divider"></div>
+          {% if current_user.is_authenticated %}
+            {% if lesson.id|string not in completed %}
+            <form method="post" action="{{ url_for('lessons.complete', slug=lesson.slug) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-primary-soft w-100" type="submit">Mark as Completed</button>
+            </form>
+            {% else %}
+            <button class="btn btn-outline-soft w-100" disabled><i class="fa-solid fa-check me-1"></i> Completed</button>
+            {% endif %}
+          {% else %}
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-soft w-100">Log in to track progress</a>
+          {% endif %}
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div><h2 class="panel-title">Navigation</h2></div></div>
+          <div class="d-flex flex-column gap-2">
+            {% if prev_lesson %}<a href="{{ url_for('lessons.detail', slug=prev_lesson.slug) }}" class="btn btn-outline-soft btn-sm text-start"><i class="fa-solid fa-arrow-left me-1"></i> {{ prev_lesson.title }}</a>{% endif %}
+            {% if next_lesson %}<a href="{{ url_for('lessons.detail', slug=next_lesson.slug) }}" class="btn btn-outline-soft btn-sm text-start">{{ next_lesson.title }} <i class="fa-solid fa-arrow-right ms-1"></i></a>{% endif %}
+            <a href="{{ url_for('lessons.index') }}" class="btn btn-ghost btn-sm text-start">All lessons</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

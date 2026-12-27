@@ -1,0 +1,295 @@
+﻿{% extends "base.html" %}
+{% block title %}Test Setup - TYPEFLOW{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container-xl">
+    <div class="section-kicker">Typing Test</div>
+    <h1 class="page-title">Set up your test</h1>
+    <p class="page-subtitle">Choose a duration, difficulty, and language. Then start typing when you're ready.</p>
+  </div>
+</section>
+
+<section class="page-section-sm pt-0">
+  <div class="container-xl">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <form id="setupForm" action="{{ url_for('typing.typing_test') }}" method="get" class="panel">
+          <div class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <label class="form-label mb-0">Test Duration</label>
+              <span class="small-muted">Default: 1 minute</span>
+            </div>
+            <div class="option-grid" id="durationOptions">
+              {% for val, label in [(60,'1 Minute'),(120,'2 Minutes'),(180,'3 Minutes'),(300,'5 Minutes'),(600,'10 Minutes')] %}
+              <label class="option-card {{ 'active' if duration == val else '' }}">
+                <input type="radio" name="duration" value="{{ val }}" {{ 'checked' if duration == val else '' }}>
+                <span class="option-title">{{ label }}</span>
+                <span class="option-desc">{{ 'Quick test' if val==60 else ('Standard' if val==120 else ('Focused' if val==180 else ('Endurance' if val==300 else 'Long session'))) }}</span>
+              </label>
+              {% endfor %}
+              <label class="option-card" id="customDurationCard">
+                <input type="radio" name="duration_mode" value="custom" id="customDurationRadio">
+                <span class="option-title">Custom</span>
+                <span class="option-desc">1–30 minutes</span>
+              </label>
+            </div>
+            <div id="customDurationWrap" class="mt-3" style="display:none;">
+              <label class="form-label" for="customDurationInput">Custom duration (minutes)</label>
+              <input type="number" class="form-control" id="customDurationInput" min="1" max="30" value="7" style="max-width:220px;">
+              <div class="input-hint">Enter a value between 1 and 30 minutes.</div>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label">Difficulty Level</label>
+            <div class="option-grid">
+              <label class="option-card {{ 'active' if difficulty == 'easy' else '' }}">
+                <input type="radio" name="difficulty" value="easy" {{ 'checked' if difficulty == 'easy' else '' }}>
+                <span class="option-title difficulty-easy">Easy</span>
+                <span class="option-desc">Simple words and short, everyday sentences.</span>
+              </label>
+              <label class="option-card {{ 'active' if difficulty == 'medium' else '' }}">
+                <input type="radio" name="difficulty" value="medium" {{ 'checked' if difficulty == 'medium' else '' }}>
+                <span class="option-title difficulty-medium">Medium</span>
+                <span class="option-desc">Longer sentences with varied vocabulary.</span>
+              </label>
+              <label class="option-card {{ 'active' if difficulty == 'hard' else '' }}">
+                <input type="radio" name="difficulty" value="hard" {{ 'checked' if difficulty == 'hard' else '' }}>
+                <span class="option-title difficulty-hard">Hard</span>
+                <span class="option-desc">Complex structure, advanced words, and punctuation.</span>
+              </label>
+              <label class="option-card {{ 'active' if difficulty == 'very_hard' else '' }}">
+                <input type="radio" name="difficulty" value="very_hard" {{ 'checked' if difficulty == 'very_hard' else '' }}>
+                <span class="option-title difficulty-very_hard">Very Hard</span>
+                <span class="option-desc">Sophisticated vocabulary and demanding passages.</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label" for="languageSelect">Language</label>
+              <select class="form-select" id="languageSelect" name="language">
+                <option value="english" selected>English</option>
+              </select>
+              <div class="input-hint">Speed is measured in standard words per minute (WPM).</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="modeSelect">Test Mode</label>
+              <select class="form-select" id="modeSelect" name="mode">
+                <option value="timed" {{ 'selected' if mode == 'timed' else '' }}>Timed Paragraph Test</option>
+                <option value="words" {{ 'selected' if mode == 'words' else '' }}>Random Words</option>
+                <option value="sentence" {{ 'selected' if mode == 'sentence' else '' }}>Sentence Typing</option>
+                <option value="quote" {{ 'selected' if mode == 'quote' else '' }}>Quote Typing</option>
+                <option value="numbers" {{ 'selected' if mode == 'numbers' else '' }}>Numbers Test</option>
+                <option value="punctuation" {{ 'selected' if mode == 'punctuation' else '' }}>Punctuation Test</option>
+                <option value="code" {{ 'selected' if mode == 'code' else '' }}>Code Typing Test</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 flex-wrap align-items-center">
+            <button type="submit" class="btn btn-primary-soft" id="startTestBtn">Start Test</button>
+            <a href="{{ url_for('typing.typing_test', duration=60, difficulty='easy', language='english', mode='timed') }}" class="btn btn-outline-soft">Quick Start (1 min Easy)</a>
+          </div>
+        </form>
+
+        <div class="panel mt-4">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Custom Text Test</h2>
+              <p class="panel-subtitle">Paste your own text and practice with a custom duration.</p>
+            </div>
+          </div>
+          <form action="{{ url_for('typing.start_custom_test') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-3">
+              <textarea class="form-control" name="custom_text" rows="4" placeholder="Paste your custom text here..." required></textarea>
+            </div>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label">Duration</label>
+                <select class="form-select" name="duration">
+                  <option value="60">1 Minute</option>
+                  <option value="120">2 Minutes</option>
+                  <option value="180">3 Minutes</option>
+                  <option value="300">5 Minutes</option>
+                  <option value="600">10 Minutes</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Difficulty label</label>
+                <select class="form-select" name="difficulty">
+                  <option value="easy">Easy</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="hard">Hard</option>
+                  <option value="very_hard">Very Hard</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Language</label>
+                <select class="form-select" name="language">
+                  <option value="english" selected>English</option>
+                </select>
+              </div>
+            </div>
+            <div class="d-flex gap-3 mt-3 flex-wrap">
+              <label class="form-check"><input class="form-check-input" type="checkbox" name="punctuation" checked> <span class="form-check-label">Include punctuation</span></label>
+              <label class="form-check"><input class="form-check-input" type="checkbox" name="numbers" checked> <span class="form-check-label">Include numbers</span></label>
+            </div>
+            <div class="mt-3">
+              <button type="submit" class="btn btn-outline-soft">Start Custom Test</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="panel sticky-top" style="top: 90px;">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Paragraph preview</h2>
+              <p class="panel-subtitle">A sample from the selected difficulty.</p>
+            </div>
+          </div>
+          <div class="mb-3">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <span class="badge-soft" id="previewDifficulty">{{ difficulty|replace('_',' ')|title }}</span>
+              <span class="badge-soft muted" id="previewDuration">{{ (duration // 60) }} min{{ 's' if (duration // 60) != 1 else '' }}</span>
+              <span class="badge-soft muted" id="previewLanguage">{{ language|title }}</span>
+            </div>
+            <div class="small-muted mb-2">Estimated difficulty: <strong id="previewEstimate">{{ difficulty|replace('_',' ')|title }}</strong></div>
+            <div class="preview-text" id="previewText" style="font-size:.95rem; min-height: 140px;">{{ preview.preview if preview else 'No preview available. Add passages in the admin panel or seed the database.' }}</div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm px-0" id="refreshPreviewBtn"><i class="fa-solid fa-rotate me-1"></i> Refresh preview</button>
+          <div class="divider"></div>
+          <div class="small-muted">
+            <div class="mb-1"><i class="fa-solid fa-circle-check me-2 text-success"></i>Text matches the selected difficulty.</div>
+            <div class="mb-1"><i class="fa-solid fa-circle-check me-2 text-success"></i>Enough text is loaded for the selected duration.</div>
+            <div><i class="fa-solid fa-circle-check me-2 text-success"></i>You can switch settings before starting.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function(){
+  const form = document.getElementById('setupForm');
+  const durationCards = document.querySelectorAll('#durationOptions .option-card');
+  const customCard = document.getElementById('customDurationCard');
+  const customRadio = document.getElementById('customDurationRadio');
+  const customWrap = document.getElementById('customDurationWrap');
+  const customInput = document.getElementById('customDurationInput');
+  const previewText = document.getElementById('previewText');
+  const previewDifficulty = document.getElementById('previewDifficulty');
+  const previewDuration = document.getElementById('previewDuration');
+  const previewLanguage = document.getElementById('previewLanguage');
+  const previewEstimate = document.getElementById('previewEstimate');
+  const refreshBtn = document.getElementById('refreshPreviewBtn');
+
+  function getSelectedDuration() {
+    if (customRadio && customRadio.checked) {
+      const mins = Math.min(30, Math.max(1, parseInt(customInput.value || '1', 10)));
+      return mins * 60;
+    }
+    const checked = form.querySelector('input[name="duration"]:checked');
+    return checked ? parseInt(checked.value, 10) : 60;
+  }
+  function getSelectedDifficulty() {
+    const checked = form.querySelector('input[name="difficulty"]:checked');
+    return checked ? checked.value : 'easy';
+  }
+  function getSelectedLanguage() {
+    return document.getElementById('languageSelect').value || 'english';
+  }
+  function updateActiveCards() {
+    durationCards.forEach(c => {
+      const input = c.querySelector('input');
+      c.classList.toggle('active', !!(input && input.checked));
+    });
+    document.querySelectorAll('input[name="difficulty"]').forEach(i => {
+      i.closest('.option-card').classList.toggle('active', i.checked);
+    });
+  }
+  function updatePreviewMeta() {
+    const dur = getSelectedDuration();
+    const diff = getSelectedDifficulty();
+    const lang = getSelectedLanguage();
+    const mins = Math.round(dur/60);
+    previewDuration.textContent = mins + ' min' + (mins === 1 ? '' : 's');
+    previewDifficulty.textContent = diff.replace('_',' ').replace(/\b\w/g, m=>m.toUpperCase());
+    previewEstimate.textContent = diff.replace('_',' ').replace(/\b\w/g, m=>m.toUpperCase());
+    previewLanguage.textContent = lang.replace(/\b\w/g, m=>m.toUpperCase());
+  }
+  async function loadPreview() {
+    const diff = getSelectedDifficulty();
+    const lang = getSelectedLanguage();
+    previewText.textContent = 'Loading preview...';
+    try {
+      const res = await fetch('/api/test/preview?difficulty=' + encodeURIComponent(diff) + '&language=' + encodeURIComponent(lang));
+      const data = await res.json();
+      previewText.textContent = data.preview || 'No preview available for this selection.';
+    } catch (e) {
+      previewText.textContent = 'Could not load preview.';
+    }
+  }
+
+  form.addEventListener('change', function(e){
+    if (e.target && e.target.name === 'duration') {
+      if (customRadio) customRadio.checked = false;
+      customWrap.style.display = 'none';
+    }
+    if (e.target && e.target.id === 'customDurationRadio') {
+      form.querySelectorAll('input[name="duration"]').forEach(i => i.checked = false);
+      customRadio.checked = true;
+      customWrap.style.display = 'block';
+    }
+    if (e.target && e.target.name === 'difficulty') {
+      loadPreview();
+    }
+    if (e.target && e.target.id === 'languageSelect') {
+      loadPreview();
+    }
+    updateActiveCards();
+    updatePreviewMeta();
+  });
+  customCard.addEventListener('click', function(e){
+    if (e.target.tagName.toLowerCase() === 'input') return;
+    form.querySelectorAll('input[name="duration"]').forEach(i => i.checked = false);
+    customRadio.checked = true;
+    customWrap.style.display = 'block';
+    updateActiveCards();
+    updatePreviewMeta();
+  });
+  customInput.addEventListener('input', function(){ updatePreviewMeta(); });
+  refreshBtn.addEventListener('click', loadPreview);
+
+  form.addEventListener('submit', function(e){
+    // if custom selected, replace duration with computed seconds
+    if (customRadio && customRadio.checked) {
+      let mins = parseInt(customInput.value || '1', 10);
+      if (isNaN(mins)) mins = 1;
+      mins = Math.min(30, Math.max(1, mins));
+      // disable radio and add hidden input
+      customRadio.disabled = true;
+      let hidden = form.querySelector('input[name="duration"][data-custom="1"]');
+      if (!hidden) {
+        hidden = document.createElement('input');
+        hidden.type = 'hidden';
+        hidden.name = 'duration';
+        hidden.dataset.custom = '1';
+        form.appendChild(hidden);
+      }
+      hidden.value = String(mins * 60);
+    }
+  });
+
+  updateActiveCards();
+  updatePreviewMeta();
+})();
+</script>
+{% endblock %}

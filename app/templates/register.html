@@ -1,0 +1,37 @@
+﻿{% extends "base.html" %}
+{% block title %}Sign Up - TYPEFLOW{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+  <div class="container-xl">
+    <div class="panel auth-card">
+      <div class="auth-title">Create your account</div>
+      <p class="auth-sub">Save results, track progress, and build your typing streak.</p>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label class="form-label">Full Name</label>
+          <input class="form-control" name="full_name" type="text" required placeholder="Your name">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Username</label>
+          <input class="form-control" name="username" type="text" required placeholder="Choose a username" minlength="3">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Email</label>
+          <input class="form-control" name="email" type="email" required placeholder="you@example.com">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Password</label>
+          <input class="form-control" name="password" type="password" required minlength="8" placeholder="At least 8 characters">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Confirm Password</label>
+          <input class="form-control" name="confirm_password" type="password" required minlength="8" placeholder="Repeat password">
+        </div>
+        <button class="btn btn-primary-soft w-100" type="submit">Create Account</button>
+      </form>
+      <p class="text-muted small mt-3 mb-0">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

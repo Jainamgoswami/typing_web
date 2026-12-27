@@ -1,0 +1,213 @@
+﻿{% extends "base.html" %}
+{% block title %}Results - TYPEFLOW{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container-xl">
+    <div class="result-hero">
+      <div class="result-label">{{ label }}</div>
+      <div class="result-main"><span id="resultWpm">{{ "%.0f"|format(result.wpm or 0) }}</span> <span style="font-size:.45em; color:var(--muted); font-weight:700;">WPM</span></div>
+      <div class="result-sub">
+        {{ "%.1f"|format(result.accuracy or 0) }}% accuracy · {{ result.difficulty|replace('_',' ')|title }} · {{ (result.duration_seconds // 60) }} min{{ '' if (result.duration_seconds // 60) == 1 else 's' }}
+        {% if result.is_personal_best %} · <span style="color: var(--success); font-weight: 600;">New personal best!</span>{% endif %}
+      </div>
+      {% if guest %}
+      <div class="mt-3"><span class="badge-soft muted"><i class="fa-solid fa-circle-info"></i> Guest result — <a href="{{ url_for('auth.register') }}">create an account</a> to save your progress.</span></div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="page-section-sm pt-0">
+  <div class="container-xl">
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="panel metric-tile h-100">
+          <div class="label">Net WPM</div>
+          <div class="value" style="color:var(--primary);">{{ "%.1f"|format(result.wpm or 0) }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="panel metric-tile h-100">
+          <div class="label">Accuracy</div>
+          <div class="value good">{{ "%.1f"|format(result.accuracy or 0) }}%</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="panel metric-tile h-100">
+          <div class="label">Errors</div>
+          <div class="value bad">{{ result.incorrect_chars }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="panel metric-tile h-100">
+          <div class="label">Consistency</div>
+          <div class="value">{{ "%.1f"|format(result.consistency or 0) }}%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="panel h-100">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Performance details</h2>
+              <p class="panel-subtitle">A full breakdown of your test.</p>
+            </div>
+          </div>
+          <div class="result-grid">
+            <div class="metric-tile" style="padding:0;">
+              <div class="label">Gross WPM</div>
+              <div class="value" style="font-size:1.2rem;">{{ "%.1f"|format(result.gross_wpm or 0) }}</div>
+            </div>
+            <div class="metric-tile" style="padding:0;">
+              <div class="label">Raw WPM</div>
+              <div class="value" style="font-size:1.2rem;">{{ "%.1f"|format(result.raw_wpm or 0) }}</div>
+            </div>
+            <div class="metric-tile" style="padding:0;">
+              <div class="label">CPM</div>
+              <div class="value" style="font-size:1.2rem;">{{ "%.0f"|format(result.cpm or 0) }}</div>
+            </div>
+            <div class="metric-tile" style="padding:0;">
+              <div class="label">Errors / Min</div>
+              <div class="value" style="font-size:1.2rem;">{{ "%.1f"|format(result.errors_per_min or 0) }}</div>
+            </div>
+            <div class="metric-tile" style="padding:0;">
+              <div class="label">Correct Characters</div>
+              <div class="value" style="font-size:1.2rem; color:var(--success);">{{ result.correct_chars }}</div>
+            </div>
+            <div class="metric-tile" style="padding:0;">
+              <div class="label">Incorrect Characters</div>
+              <div class="value" style="font-size:1.2rem; color:var(--error);">{{ result.incorrect_chars }}</div>
+            </div>
+            <div class="metric-tile" style="padding:0;">
+              <div class="label">Correct Words</div>
+              <div class="value" style="font-size:1.2rem;">{{ result.correct_words }}</div>
+            </div>
+            <div class="metric-tile" style="padding:0;">
+              <div class="label">Incorrect Words</div>
+              <div class="value" style="font-size:1.2rem;">{{ result.incorrect_words }}</div>
+            </div>
+            <div class="metric-tile" style="padding:0;">
+              <div class="label">Total Typed</div>
+              <div class="value" style="font-size:1.2rem;">{{ result.total_chars }}</div>
+            </div>
+            <div class="metric-tile" style="padding:0;">
+              <div class="label">Completion</div>
+              <div class="value" style="font-size:1.2rem;">{{ "%.1f"|format(result.completion_rate or 0) }}%</div>
+            </div>
+            <div class="metric-tile" style="padding:0;">
+              <div class="label">Duration</div>
+              <div class="value" style="font-size:1.2rem;">{{ result.duration_seconds }}s</div>
+            </div>
+            <div class="metric-tile" style="padding:0;">
+              <div class="label">Elapsed</div>
+              <div class="value" style="font-size:1.2rem;">{{ "%.1f"|format(result.elapsed_seconds or 0) }}s</div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="small-muted">
+            <strong>How it's calculated:</strong> Net WPM = (Correct characters / 5) / Time (minutes). Gross WPM = (All typed characters / 5) / Time (minutes). Accuracy = Correct / Total typed × 100.
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="panel h-100">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Summary</h2>
+              <p class="panel-subtitle">Your test at a glance.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-column gap-3">
+            <div class="d-flex justify-content-between"><span class="text-muted">Mode</span><span class="fw-semibold">{{ result.mode|replace('_',' ')|title }}</span></div>
+            <div class="d-flex justify-content-between"><span class="text-muted">Difficulty</span><span class="fw-semibold">{{ result.difficulty|replace('_',' ')|title }}</span></div>
+            <div class="d-flex justify-content-between"><span class="text-muted">Language</span><span class="fw-semibold">{{ result.language|title }}</span></div>
+            <div class="d-flex justify-content-between"><span class="text-muted">Personal best</span><span class="fw-semibold">{% if personal_best %}{{ "%.1f"|format(personal_best) }} WPM{% else %}—{% endif %}</span></div>
+            <div class="d-flex justify-content-between"><span class="text-muted">Performance</span><span class="badge-soft">{{ label }}</span></div>
+          </div>
+          <div class="divider"></div>
+          <div class="d-grid gap-2">
+            <a href="{{ url_for('typing.typing_test', duration=result.duration_seconds, difficulty=result.difficulty, language=result.language, mode=result.mode) }}" class="btn btn-primary-soft">Try Again</a>
+            <a href="{{ url_for('typing.test_setup') }}" class="btn btn-outline-soft">New Test</a>
+            <a href="{{ url_for('typing.test_setup', difficulty=result.difficulty) }}" class="btn btn-outline-soft">Change Difficulty</a>
+            {% if not guest %}
+            <a href="{{ url_for('dashboard.index') }}" class="btn btn-outline-soft">View Full Report</a>
+            <a href="{{ url_for('typing.result_download', result_id=result.id) }}" class="btn btn-outline-soft">Download Result (PDF)</a>
+            {% else %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-outline-soft">Create Account to Save Progress</a>
+            <a href="{{ url_for('typing.guest_result_download') }}" class="btn btn-outline-soft">Download Result (PDF)</a>
+            {% endif %}
+            <button type="button" class="btn btn-outline-soft" id="shareResultBtn">Share Result</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if metrics and metrics.wpm_series %}
+    <div class="row g-4 mt-1">
+      <div class="col-lg-6">
+        <div class="panel">
+          <div class="panel-header"><div><h2 class="panel-title">Speed over time</h2><p class="panel-subtitle">WPM samples during the test.</p></div></div>
+          <canvas id="wpmChart" height="180"></canvas>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="panel">
+          <div class="panel-header"><div><h2 class="panel-title">Accuracy over time</h2><p class="panel-subtitle">How your accuracy changed.</p></div></div>
+          <canvas id="accChart" height="180"></canvas>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function(){
+  const shareBtn = document.getElementById('shareResultBtn');
+  if (shareBtn) {
+    shareBtn.addEventListener('click', async function(){
+      const text = `I scored {{ "%.0f"|format(result.wpm or 0) }} WPM with {{ "%.1f"|format(result.accuracy or 0) }}% accuracy on TYPEFLOW ({{ result.difficulty|replace('_',' ')|title }}, {{ (result.duration_seconds // 60) }} min).`;
+      if (navigator.share) {
+        try { await navigator.share({ title: 'TYPEFLOW Result', text: text, url: window.location.href }); return; } catch(e) {}
+      }
+      try {
+        await navigator.clipboard.writeText(text + ' ' + window.location.href);
+        shareBtn.textContent = 'Copied!';
+        setTimeout(()=> shareBtn.textContent = 'Share Result', 1500);
+      } catch(e) {
+        alert(text);
+      }
+    });
+  }
+
+  {% if metrics and metrics.wpm_series %}
+  const labels = {{ metrics.labels_series|tojson }};
+  const wpmSeries = {{ metrics.wpm_series|tojson }};
+  const accSeries = {{ metrics.accuracy_series|tojson }};
+  const common = {
+    responsive: true,
+    interaction: { mode: 'index', intersect: false },
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: '#718096' } },
+      y: { grid: { color: 'rgba(113,128,150,0.12)' }, ticks: { color: '#718096' } }
+    }
+  };
+  new Chart(document.getElementById('wpmChart'), {
+    type: 'line',
+    data: { labels: labels, datasets: [{ label: 'Speed', data: wpmSeries, borderColor: '#4F6BED', backgroundColor: 'rgba(79,107,237,0.08)', fill: true, tension: 0.35, pointRadius: 0 }] },
+    options: common
+  });
+  new Chart(document.getElementById('accChart'), {
+    type: 'line',
+    data: { labels: labels, datasets: [{ label: 'Accuracy', data: accSeries, borderColor: '#16A36A', backgroundColor: 'rgba(22,163,106,0.08)', fill: true, tension: 0.35, pointRadius: 0 }] },
+    options: Object.assign({}, common, { scales: { x: common.scales.x, y: { min: 0, max: 100, grid: { color: 'rgba(113,128,150,0.12)' }, ticks: { color: '#718096' } } } })
+  });
+  {% endif %}
+})();
+</script>
+{% endblock %}

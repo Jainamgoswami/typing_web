@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Users - TYPEFLOW Admin{% endblock %}
+{% block content %}
+<section class='admin-shell'>
+  <div class='container-xl'>
+    <div class='row g-4'>
+      <div class='col-lg-3'>
+        <div class='panel admin-sidebar'>
+          <div class='fw-bold mb-3'>Admin Panel</div>
+          <nav class='admin-nav'>
+            <a href='{{ url_for("admin.index") }}' class=''><i class='fa-solid fa-gauge'></i> Dashboard</a>
+            <a href='{{ url_for("admin.users") }}' class='active'><i class='fa-solid fa-users'></i> Users</a>
+            <a href='{{ url_for("admin.passages") }}' class=''><i class='fa-solid fa-file-lines'></i> Passages</a>
+            <a href='{{ url_for("admin.lessons") }}' class=''><i class='fa-solid fa-graduation-cap'></i> Lessons</a>
+            <a href='{{ url_for("admin.challenges") }}' class=''><i class='fa-solid fa-calendar-day'></i> Challenges</a>
+            <a href='{{ url_for("admin.achievements") }}' class=''><i class='fa-solid fa-trophy'></i> Achievements</a>
+            <a href='{{ url_for("admin.exercises") }}' class=''><i class='fa-solid fa-dumbbell'></i> Exercises</a>
+            <a href='{{ url_for("admin.settings") }}' class=''><i class='fa-solid fa-gear'></i> Settings</a>
+          </nav>
+        </div>
+      </div>
+      <div class='col-lg-9'>
+        
+<div class='d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2'>
+  <div><div class='section-kicker'>Admin</div><h1 class='page-title mb-0'>User management</h1></div>
+  <form method='get' class='d-flex gap-2'><input class='form-control' name='q' value='{{ q }}' placeholder='Search users...'><button class='btn btn-outline-soft' type='submit'>Search</button></form>
+</div>
+<div class='panel'><div class='table-wrap'><table class='table-clean'><thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead><tbody>
+{% for u in users %}
+<tr>
+  <td class='fw-semibold'>{{ u.full_name }}</td><td>{{ u.username }}</td><td class='text-muted'>{{ u.email }}</td>
+  <td>{% if u.is_admin %}<span class='badge-soft'>Admin</span>{% else %}<span class='badge-soft muted'>User</span>{% endif %}</td>
+  <td>{% if u.is_active_account %}<span class='badge-soft success'>Active</span>{% else %}<span class='badge-soft danger'>Disabled</span>{% endif %}</td>
+  <td class='text-muted'>{{ u.created_at.strftime('%Y-%m-%d') }}</td>
+  <td><div class='d-flex gap-1 flex-wrap'>
+      <form method='post' action='{{ url_for("admin.toggle_admin", user_id=u.id) }}'><input type='hidden' name='csrf_token' value='{{ csrf_token() }}'><button class='btn btn-outline-soft btn-sm' type='submit'>{{ 'Remove Admin' if u.is_admin else 'Make Admin' }}</button></form>
+      <form method='post' action='{{ url_for("admin.toggle_active", user_id=u.id) }}'><input type='hidden' name='csrf_token' value='{{ csrf_token() }}'><button class='btn btn-outline-soft btn-sm' type='submit'>{{ 'Disable' if u.is_active_account else 'Enable' }}</button></form>
+  </div></td>
+</tr>
+{% else %}<tr><td colspan='7' class='text-muted'>No users found.</td></tr>{% endfor %}
+</tbody></table></div></div>
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,17 @@
+﻿{
+  "name": "TYPEFLOW - Typing Speed Test & Practice",
+  "short_name": "TYPEFLOW",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F8FA",
+  "theme_color": "#4F6BED",
+  "description": "Typing speed test, practice, and learning platform.",
+  "icons": [
+    {
+      "src": "/static/images/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

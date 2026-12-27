@@ -1,0 +1,85 @@
+﻿{% extends "base.html" %}
+{% block title %}Typing Test - TYPEFLOW{% endblock %}
+{% block content %}
+<section class="test-page">
+  <div class="container-xl test-shell" id="typingTestApp" data-config='{{ config|tojson }}'>
+    <div class="test-topbar">
+      <div>
+        <div class="section-kicker mb-1">Typing Test</div>
+        <div class="test-config">
+          <span class="config-pill"><i class="fa-solid fa-signal"></i> Difficulty: <strong id="cfgDifficulty">{{ config.difficulty|replace('_',' ')|title }}</strong></span>
+          <span class="config-pill"><i class="fa-regular fa-clock"></i> Duration: <strong id="cfgDuration">{{ (config.duration // 60) }} min{{ '' if (config.duration // 60) == 1 else 's' }}{% if config.duration % 60 != 0 %} {{ config.duration % 60 }}s{% endif %}</strong></span>
+          <span class="config-pill"><i class="fa-solid fa-language"></i> Language: <strong>{{ config.language|title }}</strong></span>
+          <span class="config-pill"><i class="fa-solid fa-keyboard"></i> Mode: <strong>{{ config.mode|replace('_',' ')|title }}</strong></span>
+        </div>
+      </div>
+      <div class="test-actions">
+        <button class="btn btn-icon" id="restartBtn" type="button" title="Restart test" aria-label="Restart"><i class="fa-solid fa-rotate-right"></i></button>
+        <a class="btn btn-icon" href="{{ url_for('typing.test_setup') }}" title="Settings" aria-label="Settings"><i class="fa-solid fa-sliders"></i></a>
+        <button class="btn btn-icon" id="fullscreenBtn" type="button" title="Full screen" aria-label="Full screen"><i class="fa-solid fa-expand"></i></button>
+        <a class="btn btn-icon" href="{{ url_for('main.home') }}" title="Exit" aria-label="Exit"><i class="fa-solid fa-xmark"></i></a>
+      </div>
+    </div>
+
+    <div class="live-stats">
+      <div class="live-stat">
+        <div class="label">Time</div>
+        <div class="value accent" id="statTime">{{ config.duration // 60 }}:{{ '%02d' % (config.duration % 60) }}</div>
+      </div>
+      <div class="live-stat">
+        <div class="label" id="statWpmLabel">WPM</div>
+        <div class="value" id="statWpm">0</div>
+      </div>
+      <div class="live-stat">
+        <div class="label">Accuracy</div>
+        <div class="value" id="statAccuracy">100%</div>
+      </div>
+      <div class="live-stat">
+        <div class="label">Correct</div>
+        <div class="value" id="statCorrect" style="color: var(--success);">0</div>
+      </div>
+      <div class="live-stat">
+        <div class="label">Incorrect</div>
+        <div class="value" id="statIncorrect" style="color: var(--error);">0</div>
+      </div>
+    </div>
+
+    <div class="panel typing-area-wrap">
+      <div class="typing-progress"><div class="typing-progress-bar" id="typingProgressBar"></div></div>
+      <div id="typingWords" class="typing-words" aria-label="Typing text" tabindex="0">
+        <span class="text-muted">Loading passage...</span>
+      </div>
+      <input id="typingInput" class="typing-input-hidden" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type here">
+      <div class="test-hint">
+        <div id="testHintText">Start typing to begin the test.</div>
+        <div class="kbd-hint"><kbd>Tab</kbd> restart <span class="mx-1">·</span> <kbd>Backspace</kbd> correct</div>
+      </div>
+    </div>
+
+    <div class="test-footer-actions">
+      <button class="btn btn-outline-soft" id="restartBtnSecondary" type="button" onclick="document.getElementById('restartBtn').click()"><i class="fa-solid fa-rotate-right me-2"></i>Restart</button>
+      <button class="btn btn-outline-soft" id="newTestBtn" type="button"><i class="fa-solid fa-sliders me-2"></i>New Test</button>
+      {% if config.mode == 'endless' or request.args.get('timed') == '0' %}
+      <button class="btn btn-primary-soft" id="finishBtn" type="button"><i class="fa-solid fa-flag-checkered me-2"></i>Finish & View Results</button>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/typing.js') }}"></script>
+<script>
+// Allow Tab to restart
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Tab' && document.getElementById('typingTestApp')) {
+    const tag = (e.target && e.target.tagName || '').toLowerCase();
+    if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
+      e.preventDefault();
+      const btn = document.getElementById('restartBtn');
+      if (btn) btn.click();
+    }
+  }
+});
+</script>
+{% endblock %}

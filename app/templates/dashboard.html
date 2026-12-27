@@ -1,0 +1,162 @@
+﻿{% extends "base.html" %}
+{% block title %}Dashboard - TYPEFLOW{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container-xl">
+    <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+      <div>
+        <div class="section-kicker">Dashboard</div>
+        <h1 class="page-title">Welcome back, {{ current_user.full_name.split(' ')[0] }}</h1>
+        <p class="page-subtitle">Track your typing progress and keep improving.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('typing.test_setup') }}" class="btn btn-primary-soft">New Test</a>
+        <a href="{{ url_for('dashboard.export_csv') }}" class="btn btn-outline-soft">Export CSV</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page-section-sm pt-0">
+  <div class="container-xl">
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3"><div class="panel stat-card h-100"><div class="stat-label">Total Tests</div><div class="stat-value">{{ summary.total_tests }}</div><div class="stat-meta">Completed tests</div></div></div>
+      <div class="col-6 col-lg-3"><div class="panel stat-card h-100"><div class="stat-label">Average WPM</div><div class="stat-value primary">{{ "%.1f"|format(summary.average_wpm) }}</div><div class="stat-meta">Net words per minute</div></div></div>
+      <div class="col-6 col-lg-3"><div class="panel stat-card h-100"><div class="stat-label">Highest WPM</div><div class="stat-value">{{ "%.1f"|format(summary.best_wpm) }}</div><div class="stat-meta">Personal best</div></div></div>
+      <div class="col-6 col-lg-3"><div class="panel stat-card h-100"><div class="stat-label">Average Accuracy</div><div class="stat-value">{{ "%.1f"|format(summary.average_accuracy) }}%</div><div class="stat-meta">Across all tests</div></div></div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3"><div class="panel stat-card h-100"><div class="stat-label">Total Typing Time</div><div class="stat-value">{{ (summary.total_time_seconds // 3600) }}h {{ ((summary.total_time_seconds % 3600) // 60) }}m</div><div class="stat-meta">Time spent typing</div></div></div>
+      <div class="col-6 col-lg-3"><div class="panel stat-card h-100"><div class="stat-label">Best Difficulty</div><div class="stat-value" style="font-size:1.35rem;">{{ summary.best_difficulty|replace('_',' ')|title }}</div><div class="stat-meta">Highest average WPM</div></div></div>
+      <div class="col-6 col-lg-3"><div class="panel stat-card h-100"><div class="stat-label">Current Streak</div><div class="stat-value">{{ progress.current_streak if progress else 0 }}</div><div class="stat-meta">Day{{ '' if (progress and progress.current_streak==1) else 's' }} in a row</div></div></div>
+      <div class="col-6 col-lg-3"><div class="panel stat-card h-100"><div class="stat-label">Level</div><div class="stat-value">{{ progress.level if progress else 1 }}</div><div class="stat-meta">{{ progress.xp_points if progress else 0 }} XP</div></div></div>
+    </div>
+
+    <div class="row g-4 mb-4">
+      <div class="col-lg-8">
+        <div class="panel h-100">
+          <div class="panel-header">
+            <div><h2 class="panel-title">Progress over time</h2><p class="panel-subtitle">Daily average WPM and accuracy (last 30 days).</p></div>
+          </div>
+          <canvas id="progressChart" height="140"></canvas>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="panel h-100">
+          <div class="panel-header">
+            <div><h2 class="panel-title">Performance by difficulty</h2><p class="panel-subtitle">Average WPM per level.</p></div>
+          </div>
+          <canvas id="difficultyChart" height="180"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+      <div class="col-lg-7">
+        <div class="panel h-100">
+          <div class="panel-header">
+            <div><h2 class="panel-title">Recent test history</h2><p class="panel-subtitle">Your latest typing tests.</p></div>
+            <a href="{{ url_for('dashboard.history') }}" class="btn btn-outline-soft btn-sm">View all</a>
+          </div>
+          {% if recent %}
+          <div class="table-wrap">
+            <table class="table-clean">
+              <thead><tr><th>Date</th><th>Mode</th><th>Difficulty</th><th>WPM</th><th>Accuracy</th></tr></thead>
+              <tbody>
+                {% for r in recent %}
+                <tr>
+                  <td class="text-muted">{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                  <td>{{ r.mode|replace('_',' ')|title }}</td>
+                  <td>{{ r.difficulty|replace('_',' ')|title }}</td>
+                  <td class="fw-semibold">{{ "%.1f"|format(r.wpm) }}</td>
+                  <td>{{ "%.1f"|format(r.accuracy) }}%</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="empty-state"><i class="fa-regular fa-keyboard"></i><p class="mb-2">No tests yet.</p><a href="{{ url_for('typing.test_setup') }}" class="btn btn-primary-soft btn-sm">Take your first test</a></div>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="panel h-100">
+          <div class="panel-header">
+            <div><h2 class="panel-title">Personalized recommendations</h2><p class="panel-subtitle">Based on your actual results.</p></div>
+          </div>
+          <div class="d-flex flex-column gap-3">
+            {% for rec in recommendations %}
+            <div class="d-flex gap-2">
+              <i class="fa-solid fa-circle-check text-success mt-1"></i>
+              <div class="small-muted" style="color:var(--text);">{{ rec }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div><h2 class="panel-title">Achievements</h2><p class="panel-subtitle">Earn badges as you improve.</p></div>
+      </div>
+      <div class="row g-3">
+        {% for a in achievements %}
+        <div class="col-md-6 col-lg-4">
+          <div class="d-flex gap-3 align-items-start p-2 rounded-3" style="background: {{ 'var(--secondary)' if a.earned else 'transparent' }}; border: 1px solid {{ 'transparent' if a.earned else 'var(--border)' }};">
+            <div class="feature-icon mb-0" style="width:38px;height:38px; {{ '' if a.earned else 'opacity:.45;' }}"><i class="fa-solid {{ a.icon }}"></i></div>
+            <div>
+              <div class="fw-semibold" style="{{ '' if a.earned else 'color:var(--muted);' }}">{{ a.name }} {% if a.earned %}<span class="badge-soft success ms-1">Earned</span>{% endif %}</div>
+              <div class="small-muted">{{ a.description }}</div>
+              <div class="small-muted">{{ a.xp }} XP</div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function(){
+  const daily = {{ daily|tojson }};
+  const labels = daily.map(d => d.day);
+  const wpm = daily.map(d => d.avg_wpm);
+  const acc = daily.map(d => d.avg_accuracy);
+  new Chart(document.getElementById('progressChart'), {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [
+        { label: 'Avg WPM', data: wpm, borderColor: '#4F6BED', backgroundColor: 'rgba(79,107,237,0.08)', tension: 0.35, fill: true, pointRadius: 2 },
+        { label: 'Avg Accuracy', data: acc, borderColor: '#16A36A', backgroundColor: 'rgba(22,163,106,0.05)', tension: 0.35, fill: false, pointRadius: 2, yAxisID: 'y1' }
+      ]
+    },
+    options: {
+      responsive: true,
+      interaction: { mode: 'index', intersect: false },
+      scales: {
+        x: { grid: { display:false }, ticks: { color:'#718096' } },
+        y: { beginAtZero: true, grid: { color:'rgba(113,128,150,0.12)' }, ticks: { color:'#718096' }, title: {display:true, text:'WPM'} },
+        y1: { beginAtZero: true, max: 100, position: 'right', grid: { drawOnChartArea:false }, ticks: { color:'#718096' }, title: {display:true, text:'Accuracy %'} }
+      }
+    }
+  });
+
+  const breakdown = {{ breakdown|tojson }};
+  const diffOrder = ['easy','medium','hard','very_hard'];
+  const diffLabels = ['Easy','Medium','Hard','Very Hard'];
+  const diffData = diffOrder.map(d => (breakdown[d] ? breakdown[d].avg_wpm : 0));
+  new Chart(document.getElementById('difficultyChart'), {
+    type: 'bar',
+    data: { labels: diffLabels, datasets: [{ label: 'Avg WPM', data: diffData, backgroundColor: ['#CFE7D8','#F6E7C8','#F5D7C8','#F2D0D0'], borderColor: ['#16A36A','#D97706','#DC5A1A','#DC2626'], borderWidth: 1, borderRadius: 6 }] },
+    options: { responsive: true, plugins: { legend: { display:false } }, scales: { x: { grid:{display:false} }, y: { beginAtZero:true, grid:{color:'rgba(113,128,150,0.12)'} } } }
+  });
+})();
+</script>
+{% endblock %}

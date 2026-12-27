@@ -1,0 +1,299 @@
+﻿{% extends "base.html" %}
+{% block title %}TYPEFLOW - Improve Your Typing Speed{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container-xl">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-6">
+        <div class="hero-badge"><i class="fa-solid fa-bolt"></i> Practice smarter. Type faster.</div>
+        <h1 class="hero-title">Improve Your Typing Speed.</h1>
+        <p class="hero-subtitle">Test your typing speed, build accuracy, and become a better typist through daily practice.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary-soft btn-lg" href="{{ url_for('typing.test_setup') }}">Start Typing Test</a>
+          <a class="btn btn-outline-soft btn-lg" href="{{ url_for('practice.index') }}">Explore Practice</a>
+        </div>
+        <div class="hero-meta">
+          <span><i class="fa-solid fa-clock"></i>1 to 30 minute tests</span>
+          <span><i class="fa-solid fa-signal"></i>4 difficulty levels</span>
+          <span><i class="fa-solid fa-chart-line"></i>Real progress tracking</span>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="hero-preview">
+          <div class="preview-label">Typing preview</div>
+          <div class="preview-text">
+            <span style="color: var(--text)">The quick brown fox jumps over the lazy dog.</span>
+            <span style="color: var(--primary)">|</span>
+            <span style="color:#8A94A6"> Practice every day to build speed, accuracy, and confidence.</span>
+          </div>
+          <div class="preview-stats">
+            <div class="preview-stat"><div class="value">64</div><div class="label">WPM</div></div>
+            <div class="preview-stat"><div class="value">98%</div><div class="label">Accuracy</div></div>
+            <div class="preview-stat"><div class="value">1:00</div><div class="label">Duration</div></div>
+            <div class="preview-stat"><div class="value">Easy</div><div class="label">Level</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page-section-sm">
+  <div class="container-xl">
+    <div class="row g-3">
+      <div class="col-6 col-lg-3">
+        <div class="panel stat-card h-100">
+          <div class="stat-label">Tests Completed</div>
+          <div class="stat-value">{{ stats.total_tests }}</div>
+          <div class="stat-meta">Across all users</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="panel stat-card h-100">
+          <div class="stat-label">Registered Users</div>
+          <div class="stat-value">{{ stats.total_users }}</div>
+          <div class="stat-meta">Learning on TYPEFLOW</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="panel stat-card h-100">
+          <div class="stat-label">Top Speed</div>
+          <div class="stat-value primary">{{ stats.best_speed }}</div>
+          <div class="stat-meta">Best WPM recorded</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="panel stat-card h-100">
+          <div class="stat-label">Default Test</div>
+          <div class="stat-value">1 min</div>
+          <div class="stat-meta">Quick and effective</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page-section">
+  <div class="container-xl">
+    <div class="section-header">
+      <div class="section-kicker">How it works</div>
+      <h2 class="section-title">A simple path to better typing</h2>
+      <p class="section-subtitle">Choose a test, type naturally, and get clear feedback you can use to improve.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="panel feature-card">
+          <div class="feature-icon"><i class="fa-solid fa-sliders"></i></div>
+          <h3>1. Choose your setup</h3>
+          <p>Pick a duration from 1 to 30 minutes and a difficulty level that matches your skill.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="panel feature-card">
+          <div class="feature-icon"><i class="fa-solid fa-keyboard"></i></div>
+          <h3>2. Start typing</h3>
+          <p>Type the paragraph in a clean, distraction-free interface with live speed and accuracy stats.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="panel feature-card">
+          <div class="feature-icon"><i class="fa-solid fa-chart-simple"></i></div>
+          <h3>3. Review and improve</h3>
+          <p>See detailed results, track progress over time, and practice the areas that need work.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page-section pt-0">
+  <div class="container-xl">
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="panel h-100">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Popular typing modes</h2>
+              <p class="panel-subtitle">Different ways to practice, one consistent experience.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-column gap-3">
+            <div class="d-flex gap-3 align-items-start">
+              <div class="feature-icon mb-0" style="width:38px;height:38px;"><i class="fa-solid fa-clock"></i></div>
+              <div><div class="fw-semibold">Timed Paragraph Test</div><div class="small-muted">The classic typing test with 1, 2, 3, 5, or 10 minute options.</div></div>
+            </div>
+            <div class="d-flex gap-3 align-items-start">
+              <div class="feature-icon mb-0" style="width:38px;height:38px;"><i class="fa-solid fa-font"></i></div>
+              <div><div class="fw-semibold">Words & Sentences</div><div class="small-muted">Practice common words or sentence-level flow.</div></div>
+            </div>
+            <div class="d-flex gap-3 align-items-start">
+              <div class="feature-icon mb-0" style="width:38px;height:38px;"><i class="fa-solid fa-code"></i></div>
+              <div><div class="fw-semibold">Code & Punctuation</div><div class="small-muted">Build confidence with symbols, numbers, and code-like text.</div></div>
+            </div>
+            <div class="d-flex gap-3 align-items-start">
+              <div class="feature-icon mb-0" style="width:38px;height:38px;"><i class="fa-solid fa-infinity"></i></div>
+              <div><div class="fw-semibold">Endless Practice</div><div class="small-muted">Practice without pressure and focus on accuracy.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="panel h-100">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Difficulty levels</h2>
+              <p class="panel-subtitle">Paragraph complexity that actually matches the level.</p>
+            </div>
+          </div>
+          <div class="d-flex flex-column gap-3">
+            <div class="d-flex justify-content-between align-items-start gap-3">
+              <div><span class="fw-semibold difficulty-easy">Easy</span><div class="small-muted">Simple words and short, everyday sentences.</div></div>
+              <span class="badge-soft">Beginner</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-start gap-3">
+              <div><span class="fw-semibold difficulty-medium">Medium</span><div class="small-muted">Longer sentences with varied vocabulary.</div></div>
+              <span class="badge-soft">Regular</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-start gap-3">
+              <div><span class="fw-semibold difficulty-hard">Hard</span><div class="small-muted">Complex structure, advanced words, and more punctuation.</div></div>
+              <span class="badge-soft">Advanced</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-start gap-3">
+              <div><span class="fw-semibold difficulty-very_hard">Very Hard</span><div class="small-muted">Sophisticated vocabulary and demanding sentence structures.</div></div>
+              <span class="badge-soft">Expert</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page-section pt-0">
+  <div class="container-xl">
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="panel h-100">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Daily challenge</h2>
+              <p class="panel-subtitle">A fresh prompt every day to keep your streak alive.</p>
+            </div>
+            <a href="{{ url_for('challenges.index') }}" class="btn btn-outline-soft btn-sm">View</a>
+          </div>
+          {% if daily_challenge %}
+            <div class="mb-3">
+              <div class="fw-semibold mb-1">{{ daily_challenge.title }}</div>
+              <div class="small-muted mb-3">Difficulty: <span class="fw-semibold">{{ daily_challenge.difficulty|replace('_',' ')|title }}</span> · Target: {{ daily_challenge.target_wpm }} WPM · {{ daily_challenge.target_accuracy }}% accuracy</div>
+              <a href="{{ url_for('challenges.start') }}" class="btn btn-primary-soft btn-sm">Take Today's Challenge</a>
+            </div>
+          {% else %}
+            <p class="text-muted mb-0">Today's challenge will be ready when you visit the challenges page.</p>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="panel h-100">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Leaderboard preview</h2>
+              <p class="panel-subtitle">Top performers on TYPEFLOW.</p>
+            </div>
+            <a href="{{ url_for('leaderboard.index') }}" class="btn btn-outline-soft btn-sm">Full leaderboard</a>
+          </div>
+          {% if leaderboard_preview %}
+          <div class="table-wrap">
+            <table class="table-clean">
+              <thead><tr><th>#</th><th>User</th><th>Best WPM</th><th>Accuracy</th></tr></thead>
+              <tbody>
+                {% for row in leaderboard_preview %}
+                <tr>
+                  <td><span class="rank-num {{ 'top' if loop.index <= 3 else '' }}">{{ loop.index }}</span></td>
+                  <td class="fw-semibold">{{ row.username }}</td>
+                  <td>{{ row.best_wpm }}</td>
+                  <td>{{ row.accuracy }}%</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+            <p class="text-muted mb-0">No results yet. Be the first to set a score.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page-section pt-0">
+  <div class="container-xl">
+    <div class="section-header">
+      <div class="section-kicker">Why TYPEFLOW</div>
+      <h2 class="section-title">Built for real improvement</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="panel feature-card">
+          <div class="feature-icon"><i class="fa-solid fa-bullseye"></i></div>
+          <h3>Accuracy first</h3>
+          <p>Track mistakes clearly and build reliable typing habits.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="panel feature-card">
+          <div class="feature-icon"><i class="fa-solid fa-chart-line"></i></div>
+          <h3>Meaningful analytics</h3>
+          <p>See WPM, accuracy, consistency, and progress over time.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="panel feature-card">
+          <div class="feature-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+          <h3>Practice & lessons</h3>
+          <p>Learn proper technique with guided lessons and drills.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="panel feature-card">
+          <div class="feature-icon"><i class="fa-solid fa-trophy"></i></div>
+          <h3>Motivation built in</h3>
+          <p>Challenges, streaks, and achievements keep you consistent.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="page-section pt-0">
+  <div class="container-xl">
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="section-kicker">FAQ</div>
+        <h2 class="section-title">Common questions</h2>
+        <p class="section-subtitle">Everything you need to know before your first test.</p>
+      </div>
+      <div class="col-lg-7">
+        <div class="accordion" id="faqAccordion">
+          <div class="accordion-item panel mb-2" style="overflow:hidden;">
+            <h2 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">How is WPM calculated?</button></h2>
+            <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion"><div class="accordion-body text-muted">We use the standard formula: Net WPM = (Correct characters / 5) / Time in minutes. Gross WPM uses total typed characters. TYPEFLOW focuses on English typing across four difficulty levels.</div></div>
+          </div>
+          <div class="accordion-item panel mb-2" style="overflow:hidden;">
+            <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">Can I use TYPEFLOW without an account?</button></h2>
+            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion"><div class="accordion-body text-muted">Yes. Guest users can take typing tests right away. Create an account if you want to save results, track progress, earn achievements, and appear on leaderboards.</div></div>
+          </div>
+          <div class="accordion-item panel mb-2" style="overflow:hidden;">
+            <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">What do the difficulty levels mean?</button></h2>
+            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion"><div class="accordion-body text-muted">Easy uses simple everyday words and short sentences. Medium adds longer sentences and varied vocabulary. Hard introduces complex structure and more punctuation. Very Hard uses sophisticated vocabulary and demanding professional-level passages.</div></div>
+          </div>
+          <div class="accordion-item panel mb-2" style="overflow:hidden;">
+            <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">What is a good typing speed?</button></h2>
+            <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion"><div class="accordion-body text-muted">Around 40 WPM is a solid baseline for many users, 60+ WPM is strong, and 80+ WPM is advanced. Accuracy matters just as much as speed—aim for 95% or higher.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

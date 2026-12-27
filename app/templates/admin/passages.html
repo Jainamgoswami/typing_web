@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Passages - TYPEFLOW Admin{% endblock %}
+{% block content %}
+<section class='admin-shell'>
+  <div class='container-xl'>
+    <div class='row g-4'>
+      <div class='col-lg-3'>
+        <div class='panel admin-sidebar'>
+          <div class='fw-bold mb-3'>Admin Panel</div>
+          <nav class='admin-nav'>
+            <a href='{{ url_for("admin.index") }}' class=''><i class='fa-solid fa-gauge'></i> Dashboard</a>
+            <a href='{{ url_for("admin.users") }}' class=''><i class='fa-solid fa-users'></i> Users</a>
+            <a href='{{ url_for("admin.passages") }}' class='active'><i class='fa-solid fa-file-lines'></i> Passages</a>
+            <a href='{{ url_for("admin.lessons") }}' class=''><i class='fa-solid fa-graduation-cap'></i> Lessons</a>
+            <a href='{{ url_for("admin.challenges") }}' class=''><i class='fa-solid fa-calendar-day'></i> Challenges</a>
+            <a href='{{ url_for("admin.achievements") }}' class=''><i class='fa-solid fa-trophy'></i> Achievements</a>
+            <a href='{{ url_for("admin.exercises") }}' class=''><i class='fa-solid fa-dumbbell'></i> Exercises</a>
+            <a href='{{ url_for("admin.settings") }}' class=''><i class='fa-solid fa-gear'></i> Settings</a>
+          </nav>
+        </div>
+      </div>
+      <div class='col-lg-9'>
+        
+<div class='d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2'>
+  <div><div class='section-kicker'>Admin</div><h1 class='page-title mb-0'>Paragraphs / Passages</h1></div>
+  <a href='{{ url_for("admin.passage_new") }}' class='btn btn-primary-soft'>Add Passage</a>
+</div>
+<div class='panel mb-4'>
+  <form method='get' class='row g-3 align-items-end'>
+    <div class='col-md-4'><label class='form-label'>Difficulty</label><select class='form-select' name='difficulty'><option value=''>All</option>{% for d in ['easy','medium','hard','very_hard'] %}<option value='{{d}}' {{ 'selected' if difficulty==d else '' }}>{{d|replace('_',' ')|title}}</option>{% endfor %}</select></div>
+    <div class='col-md-4'><label class='form-label'>Language</label><select class='form-select' name='language'><option value=''>All</option>{% for l in ['english'] %}<option value='{{l}}' {{ 'selected' if language==l else '' }}>{{l|title}}</option>{% endfor %}</select></div>
+    <div class='col-md-4'><button class='btn btn-outline-soft' type='submit'>Filter</button></div>
+  </form>
+</div>
+<div class='panel'><div class='table-wrap'><table class='table-clean'><thead><tr><th>Title</th><th>Difficulty</th><th>Language</th><th>Category</th><th>Words</th><th>Active</th><th>Actions</th></tr></thead><tbody>
+{% for p in passages %}
+<tr>
+  <td class='fw-semibold'>{{ p.title }}</td><td>{{ p.difficulty|replace('_',' ')|title }}</td><td>{{ p.language|title }}</td><td>{{ p.category }}</td><td>{{ p.word_count }}</td>
+  <td>{% if p.is_active %}<span class='badge-soft success'>Yes</span>{% else %}<span class='badge-soft muted'>No</span>{% endif %}</td>
+  <td><div class='d-flex gap-1 flex-wrap'>
+    <a class='btn btn-outline-soft btn-sm' href='{{ url_for("admin.passage_edit", passage_id=p.id) }}'>Edit</a>
+    <form method='post' action='{{ url_for("admin.passage_delete", passage_id=p.id) }}' onsubmit='return confirm("Delete this passage?")'><input type='hidden' name='csrf_token' value='{{ csrf_token() }}'><button class='btn btn-outline-soft btn-sm' type='submit'>Delete</button></form>
+  </div></td>
+</tr>
+{% else %}<tr><td colspan='7' class='text-muted'>No passages found.</td></tr>{% endfor %}
+</tbody></table></div></div>
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

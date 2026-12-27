@@ -1,0 +1,99 @@
+﻿{% extends "base.html" %}
+{% block title %}Practice - TYPEFLOW{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container-xl">
+    <div class="section-kicker">Practice Center</div>
+    <h1 class="page-title">Practice with purpose</h1>
+    <p class="page-subtitle">Choose a category and difficulty, then practice at your own pace or against the clock.</p>
+  </div>
+</section>
+<section class="page-section-sm pt-0">
+  <div class="container-xl">
+    <div class="panel mb-4">
+      <form method="get" action="{{ url_for('practice.start') }}" class="row g-3 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label">Difficulty</label>
+          <select class="form-select" name="difficulty">
+            {% for d in ['easy','medium','hard','very_hard'] %}
+            <option value="{{ d }}" {{ 'selected' if difficulty==d else '' }}>{{ d|replace('_',' ')|title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Category</label>
+          <select class="form-select" name="category">
+            {% for val, label, icon in categories %}
+            <option value="{{ val }}" {{ 'selected' if category==val else '' }}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Language</label>
+          <select class="form-select" name="language">
+            <option value="english" selected>English</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Mode</label>
+          <select class="form-select" name="timed">
+            <option value="1">Timed</option>
+            <option value="0">No timer (Endless)</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <button class="btn btn-primary-soft w-100" type="submit">Start Practice</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="row g-4 mb-4">
+      {% for val, label, icon in categories %}
+      <div class="col-md-6 col-lg-4">
+        <div class="panel feature-card h-100">
+          <div class="feature-icon"><i class="fa-solid {{ icon }}"></i></div>
+          <h3>{{ label }}</h3>
+          <p class="mb-3">Practice {{ label|lower }} to build confidence and accuracy.</p>
+          <a href="{{ url_for('practice.start', difficulty=difficulty, category=val, language=language, timed='1') }}" class="btn btn-outline-soft btn-sm">Start</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div><h2 class="panel-title">Practice exercises</h2><p class="panel-subtitle">Curated drills you can use for focused practice.</p></div>
+      </div>
+      {% if exercises %}
+      <div class="table-wrap">
+        <table class="table-clean">
+          <thead><tr><th>Title</th><th>Category</th><th>Difficulty</th><th>Language</th><th></th></tr></thead>
+          <tbody>
+            {% for ex in exercises %}
+            <tr>
+              <td class="fw-semibold">{{ ex.title }}</td>
+              <td>{{ ex.category|title }}</td>
+              <td>{{ ex.difficulty|replace('_',' ')|title }}</td>
+              <td>{{ ex.language|title }}</td>
+              <td>
+                <form action="{{ url_for('typing.start_custom_test') }}" method="post" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="custom_text" value="{{ ex.content }}">
+                  <input type="hidden" name="difficulty" value="{{ ex.difficulty }}">
+                  <input type="hidden" name="language" value="{{ ex.language }}">
+                  <input type="hidden" name="duration" value="60">
+                  <button type="submit" class="btn btn-outline-soft btn-sm">Practice</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-muted mb-0">No exercises yet. Add them from the admin panel or use the category practice above.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - TYPEFLOW Admin{% endblock %}
+{% block content %}
+<section class='admin-shell'>
+  <div class='container-xl'>
+    <div class='row g-4'>
+      <div class='col-lg-3'>
+        <div class='panel admin-sidebar'>
+          <div class='fw-bold mb-3'>Admin Panel</div>
+          <nav class='admin-nav'>
+            <a href='{{ url_for("admin.index") }}' class='active'><i class='fa-solid fa-gauge'></i> Dashboard</a>
+            <a href='{{ url_for("admin.users") }}' class=''><i class='fa-solid fa-users'></i> Users</a>
+            <a href='{{ url_for("admin.passages") }}' class=''><i class='fa-solid fa-file-lines'></i> Passages</a>
+            <a href='{{ url_for("admin.lessons") }}' class=''><i class='fa-solid fa-graduation-cap'></i> Lessons</a>
+            <a href='{{ url_for("admin.challenges") }}' class=''><i class='fa-solid fa-calendar-day'></i> Challenges</a>
+            <a href='{{ url_for("admin.achievements") }}' class=''><i class='fa-solid fa-trophy'></i> Achievements</a>
+            <a href='{{ url_for("admin.exercises") }}' class=''><i class='fa-solid fa-dumbbell'></i> Exercises</a>
+            <a href='{{ url_for("admin.settings") }}' class=''><i class='fa-solid fa-gear'></i> Settings</a>
+          </nav>
+        </div>
+      </div>
+      <div class='col-lg-9'>
+        
+<div class='d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2'>
+  <div><div class='section-kicker'>Admin</div><h1 class='page-title mb-0'>Dashboard overview</h1></div>
+</div>
+<div class='row g-3 mb-4'>
+  <div class='col-6 col-md-4'><div class='panel stat-card'><div class='stat-label'>Total Users</div><div class='stat-value'>{{ stats.total_users }}</div></div></div>
+  <div class='col-6 col-md-4'><div class='panel stat-card'><div class='stat-label'>Active Users</div><div class='stat-value'>{{ stats.active_users }}</div></div></div>
+  <div class='col-6 col-md-4'><div class='panel stat-card'><div class='stat-label'>Total Tests</div><div class='stat-value'>{{ stats.total_tests }}</div></div></div>
+  <div class='col-6 col-md-4'><div class='panel stat-card'><div class='stat-label'>Passages</div><div class='stat-value'>{{ stats.total_passages }}</div></div></div>
+  <div class='col-6 col-md-4'><div class='panel stat-card'><div class='stat-label'>Lessons</div><div class='stat-value'>{{ stats.total_lessons }}</div></div></div>
+  <div class='col-6 col-md-4'><div class='panel stat-card'><div class='stat-label'>Challenges</div><div class='stat-value'>{{ stats.total_challenges }}</div></div></div>
+</div>
+<div class='row g-4'>
+  <div class='col-lg-6'><div class='panel h-100'><div class='panel-header'><div><h2 class='panel-title'>Recent users</h2></div></div>
+    <div class='table-wrap'><table class='table-clean'><thead><tr><th>User</th><th>Email</th><th>Joined</th></tr></thead><tbody>
+    {% for u in recent_users %}<tr><td>{{ u.username }}</td><td class='text-muted'>{{ u.email }}</td><td class='text-muted'>{{ u.created_at.strftime('%Y-%m-%d') }}</td></tr>{% else %}<tr><td colspan='3' class='text-muted'>No users yet.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div></div>
+  <div class='col-lg-6'><div class='panel h-100'><div class='panel-header'><div><h2 class='panel-title'>Recent tests</h2></div></div>
+    <div class='table-wrap'><table class='table-clean'><thead><tr><th>User</th><th>WPM</th><th>Acc</th><th>Diff</th></tr></thead><tbody>
+    {% for t in recent_tests %}<tr><td>{{ t.user.username if t.user else 'Guest' }}</td><td>{{ '%.1f'|format(t.wpm) }}</td><td>{{ '%.1f'|format(t.accuracy) }}%</td><td>{{ t.difficulty|replace('_',' ')|title }}</td></tr>{% else %}<tr><td colspan='4' class='text-muted'>No tests yet.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div></div>
+</div>
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

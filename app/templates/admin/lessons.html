@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Lessons - TYPEFLOW Admin{% endblock %}
+{% block content %}
+<section class='admin-shell'>
+  <div class='container-xl'>
+    <div class='row g-4'>
+      <div class='col-lg-3'>
+        <div class='panel admin-sidebar'>
+          <div class='fw-bold mb-3'>Admin Panel</div>
+          <nav class='admin-nav'>
+            <a href='{{ url_for("admin.index") }}' class=''><i class='fa-solid fa-gauge'></i> Dashboard</a>
+            <a href='{{ url_for("admin.users") }}' class=''><i class='fa-solid fa-users'></i> Users</a>
+            <a href='{{ url_for("admin.passages") }}' class=''><i class='fa-solid fa-file-lines'></i> Passages</a>
+            <a href='{{ url_for("admin.lessons") }}' class='active'><i class='fa-solid fa-graduation-cap'></i> Lessons</a>
+            <a href='{{ url_for("admin.challenges") }}' class=''><i class='fa-solid fa-calendar-day'></i> Challenges</a>
+            <a href='{{ url_for("admin.achievements") }}' class=''><i class='fa-solid fa-trophy'></i> Achievements</a>
+            <a href='{{ url_for("admin.exercises") }}' class=''><i class='fa-solid fa-dumbbell'></i> Exercises</a>
+            <a href='{{ url_for("admin.settings") }}' class=''><i class='fa-solid fa-gear'></i> Settings</a>
+          </nav>
+        </div>
+      </div>
+      <div class='col-lg-9'>
+        
+<div class='d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2'>
+  <div><div class='section-kicker'>Admin</div><h1 class='page-title mb-0'>Lessons</h1></div>
+  <a href='{{ url_for("admin.lesson_new") }}' class='btn btn-primary-soft'>Add Lesson</a>
+</div>
+<div class='panel'><div class='table-wrap'><table class='table-clean'><thead><tr><th>Order</th><th>Title</th><th>Slug</th><th>Difficulty</th><th>Published</th><th>Actions</th></tr></thead><tbody>
+{% for l in lessons %}
+<tr>
+  <td>{{ l.order_index }}</td><td class='fw-semibold'>{{ l.title }}</td><td class='text-muted'>{{ l.slug }}</td><td>{{ l.difficulty|title }}</td>
+  <td>{% if l.is_published %}<span class='badge-soft success'>Yes</span>{% else %}<span class='badge-soft muted'>No</span>{% endif %}</td>
+  <td><div class='d-flex gap-1'><a class='btn btn-outline-soft btn-sm' href='{{ url_for("admin.lesson_edit", lesson_id=l.id) }}'>Edit</a>
+  <form method='post' action='{{ url_for("admin.lesson_delete", lesson_id=l.id) }}' onsubmit='return confirm("Delete this lesson?")'><input type='hidden' name='csrf_token' value='{{ csrf_token() }}'><button class='btn btn-outline-soft btn-sm' type='submit'>Delete</button></form></div></td>
+</tr>
+{% else %}<tr><td colspan='6' class='text-muted'>No lessons found.</td></tr>{% endfor %}
+</tbody></table></div></div>
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Settings - TYPEFLOW Admin{% endblock %}
+{% block content %}
+<section class='admin-shell'>
+  <div class='container-xl'>
+    <div class='row g-4'>
+      <div class='col-lg-3'>
+        <div class='panel admin-sidebar'>
+          <div class='fw-bold mb-3'>Admin Panel</div>
+          <nav class='admin-nav'>
+            <a href='{{ url_for("admin.index") }}' class=''><i class='fa-solid fa-gauge'></i> Dashboard</a>
+            <a href='{{ url_for("admin.users") }}' class=''><i class='fa-solid fa-users'></i> Users</a>
+            <a href='{{ url_for("admin.passages") }}' class=''><i class='fa-solid fa-file-lines'></i> Passages</a>
+            <a href='{{ url_for("admin.lessons") }}' class=''><i class='fa-solid fa-graduation-cap'></i> Lessons</a>
+            <a href='{{ url_for("admin.challenges") }}' class=''><i class='fa-solid fa-calendar-day'></i> Challenges</a>
+            <a href='{{ url_for("admin.achievements") }}' class=''><i class='fa-solid fa-trophy'></i> Achievements</a>
+            <a href='{{ url_for("admin.exercises") }}' class=''><i class='fa-solid fa-dumbbell'></i> Exercises</a>
+            <a href='{{ url_for("admin.settings") }}' class='active'><i class='fa-solid fa-gear'></i> Settings</a>
+          </nav>
+        </div>
+      </div>
+      <div class='col-lg-9'>
+        
+<div class='mb-3'><div class='section-kicker'>Admin</div><h1 class='page-title mb-0'>Website Settings</h1></div>
+<div class='row g-4'>
+  <div class='col-lg-6'><div class='panel h-100'><div class='panel-header'><div><h2 class='panel-title'>Application settings</h2><p class='panel-subtitle'>Configured via environment/config.</p></div></div>
+      <div class='d-flex flex-column gap-2'>
+        <div class='d-flex justify-content-between'><span class='text-muted'>Default duration</span><span class='fw-semibold'>{{ cfg.default_duration }}s</span></div>
+        <div class='d-flex justify-content-between'><span class='text-muted'>Default difficulty</span><span class='fw-semibold'>{{ cfg.default_difficulty }}</span></div>
+        <div class='d-flex justify-content-between'><span class='text-muted'>Default language</span><span class='fw-semibold'>{{ cfg.default_language }}</span></div>
+        <div class='d-flex justify-content-between'><span class='text-muted'>Mail configured</span><span class='fw-semibold'>{{ 'Yes' if cfg.mail_configured else 'No' }}</span></div>
+      </div>
+      <div class='divider'></div>
+      <p class='small-muted mb-0'>To change core settings, update your <code>.env</code> file or environment variables and restart the app.</p>
+  </div></div>
+  <div class='col-lg-6'><div class='panel h-100'><div class='panel-header'><div><h2 class='panel-title'>Languages</h2><p class='panel-subtitle'>Supported typing languages and passage counts.</p></div></div>
+      <div class='table-wrap'><table class='table-clean'><thead><tr><th>Language</th><th>Total Passages</th><th>Active</th></tr></thead><tbody>
+        {% for l in langs %}<tr><td class='fw-semibold'>{{ l.name|title }}</td><td>{{ l.count }}</td><td>{{ l.active }}</td></tr>{% endfor %}
+      </tbody></table></div>
+      <div class='divider'></div>
+      <p class='small-muted mb-0'>Add passages for any language from the Passages section. The typing engine supports Unicode input.</p>
+  </div></div>
+</div>
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

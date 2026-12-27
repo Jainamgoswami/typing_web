@@ -1,0 +1,83 @@
+﻿{% extends "base.html" %}
+{% block title %}Daily Challenge - TYPEFLOW{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container-xl">
+    <div class="section-kicker">Daily Challenge</div>
+    <h1 class="page-title">Today's challenge</h1>
+    <p class="page-subtitle">A fresh typing challenge every day. Build your streak and compare your score.</p>
+  </div>
+</section>
+<section class="page-section-sm pt-0">
+  <div class="container-xl">
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="panel h-100">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">{{ challenge.title }}</h2>
+              <p class="panel-subtitle">Complete the challenge to maintain your daily streak.</p>
+            </div>
+            {% if completed_today %}<span class="badge-soft success"><i class="fa-solid fa-check"></i> Completed</span>{% endif %}
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-6 col-md-3"><div class="stat-label">Difficulty</div><div class="fw-semibold">{{ challenge.difficulty|replace('_',' ')|title }}</div></div>
+            <div class="col-6 col-md-3"><div class="stat-label">Duration</div><div class="fw-semibold">{{ challenge.duration_seconds // 60 }} min</div></div>
+            <div class="col-6 col-md-3"><div class="stat-label">Target WPM</div><div class="fw-semibold">{{ challenge.target_wpm }}</div></div>
+            <div class="col-6 col-md-3"><div class="stat-label">Target Accuracy</div><div class="fw-semibold">{{ challenge.target_accuracy }}%</div></div>
+          </div>
+          {% if challenge.passage %}
+          <div class="mb-3">
+            <div class="stat-label mb-2">Challenge passage</div>
+            <div class="p-3 rounded-3" style="background:var(--bg-soft); border:1px solid var(--border); font-family:var(--mono); font-size:.92rem; line-height:1.9; color:var(--muted);">
+              {{ challenge.passage.text[:320] }}{% if challenge.passage.text|length > 320 %}...{% endif %}
+            </div>
+          </div>
+          {% endif %}
+          {% if today_result %}
+          <div class="alert alert-success mb-3">Your best today: <strong>{{ "%.1f"|format(today_result.wpm) }} WPM</strong> with {{ "%.1f"|format(today_result.accuracy) }}% accuracy.</div>
+          {% endif %}
+          <a href="{{ url_for('challenges.start') }}" class="btn btn-primary-soft">{{ 'Try Again' if completed_today else "Start Today's Challenge" }}</a>
+          {% if not current_user.is_authenticated %}
+          <p class="small-muted mt-3 mb-0"><a href="{{ url_for('auth.login') }}">Log in</a> to track streaks and challenge history.</p>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="panel mb-4">
+          <div class="panel-header"><div><h2 class="panel-title">Your streak</h2><p class="panel-subtitle">Consistency builds speed.</p></div></div>
+          <div class="d-flex align-items-center gap-3">
+            <div style="width:56px;height:56px;border-radius:16px;background:var(--secondary);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:1.3rem;"><i class="fa-solid fa-fire"></i></div>
+            <div>
+              <div class="stat-value" style="font-size:1.8rem;">{{ streak }}</div>
+              <div class="small-muted">day{{ '' if streak == 1 else 's' }} streak</div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div><h2 class="panel-title">Today's challenge leaderboard</h2><p class="panel-subtitle">Top scores for today.</p></div></div>
+          {% if leaderboard %}
+          <div class="table-wrap">
+            <table class="table-clean">
+              <thead><tr><th>#</th><th>User</th><th>WPM</th><th>Acc</th></tr></thead>
+              <tbody>
+                {% for e in leaderboard %}
+                <tr>
+                  <td><span class="rank-num {{ 'top' if e.rank <= 3 else '' }}">{{ e.rank }}</span></td>
+                  <td class="fw-semibold">{{ e.username }}</td>
+                  <td>{{ "%.1f"|format(e.best_wpm) }}</td>
+                  <td>{{ "%.1f"|format(e.accuracy) }}%</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <p class="text-muted mb-0">No completions yet today. Be the first.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

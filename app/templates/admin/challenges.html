@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Challenges - TYPEFLOW Admin{% endblock %}
+{% block content %}
+<section class='admin-shell'>
+  <div class='container-xl'>
+    <div class='row g-4'>
+      <div class='col-lg-3'>
+        <div class='panel admin-sidebar'>
+          <div class='fw-bold mb-3'>Admin Panel</div>
+          <nav class='admin-nav'>
+            <a href='{{ url_for("admin.index") }}' class=''><i class='fa-solid fa-gauge'></i> Dashboard</a>
+            <a href='{{ url_for("admin.users") }}' class=''><i class='fa-solid fa-users'></i> Users</a>
+            <a href='{{ url_for("admin.passages") }}' class=''><i class='fa-solid fa-file-lines'></i> Passages</a>
+            <a href='{{ url_for("admin.lessons") }}' class=''><i class='fa-solid fa-graduation-cap'></i> Lessons</a>
+            <a href='{{ url_for("admin.challenges") }}' class='active'><i class='fa-solid fa-calendar-day'></i> Challenges</a>
+            <a href='{{ url_for("admin.achievements") }}' class=''><i class='fa-solid fa-trophy'></i> Achievements</a>
+            <a href='{{ url_for("admin.exercises") }}' class=''><i class='fa-solid fa-dumbbell'></i> Exercises</a>
+            <a href='{{ url_for("admin.settings") }}' class=''><i class='fa-solid fa-gear'></i> Settings</a>
+          </nav>
+        </div>
+      </div>
+      <div class='col-lg-9'>
+        
+<div class='mb-3'><div class='section-kicker'>Admin</div><h1 class='page-title mb-0'>Daily Challenges</h1></div>
+<div class='panel mb-4'>
+  <div class='panel-header'><div><h2 class='panel-title'>Create challenge</h2></div></div>
+  <form method='post' action='{{ url_for("admin.challenge_new") }}' class='row g-3'>
+    <input type='hidden' name='csrf_token' value='{{ csrf_token() }}'>
+    <div class='col-md-3'><label class='form-label'>Date</label><input type='date' class='form-control' name='challenge_date' required></div>
+    <div class='col-md-5'><label class='form-label'>Title</label><input class='form-control' name='title' placeholder='Daily Challenge'></div>
+    <div class='col-md-4'><label class='form-label'>Passage</label><select class='form-select' name='passage_id'><option value=''>Auto / None</option>{% for p in passages %}<option value='{{p.id}}'>#{{p.id}} {{p.title}} ({{p.difficulty}})</option>{% endfor %}</select></div>
+    <div class='col-md-3'><label class='form-label'>Difficulty</label><select class='form-select' name='difficulty'>{% for d in ['easy','medium','hard','very_hard'] %}<option value='{{d}}' {{ 'selected' if d=='medium' else '' }}>{{d|replace('_',' ')|title}}</option>{% endfor %}</select></div>
+    <div class='col-md-3'><label class='form-label'>Target WPM</label><input class='form-control' name='target_wpm' type='number' value='45'></div>
+    <div class='col-md-3'><label class='form-label'>Target Accuracy</label><input class='form-control' name='target_accuracy' type='number' step='0.1' value='95'></div>
+    <div class='col-md-3'><label class='form-label'>Duration (sec)</label><select class='form-select' name='duration_seconds'>{% for s in [60,120,180,300,600] %}<option value='{{s}}'>{{s//60}} min</option>{% endfor %}</select></div>
+    <div class='col-12'><button class='btn btn-primary-soft' type='submit'>Create Challenge</button></div>
+  </form>
+</div>
+<div class='panel'><div class='table-wrap'><table class='table-clean'><thead><tr><th>Date</th><th>Title</th><th>Difficulty</th><th>Target</th><th>Actions</th></tr></thead><tbody>
+{% for c in challenges %}
+<tr><td>{{ c.challenge_date }}</td><td class='fw-semibold'>{{ c.title }}</td><td>{{ c.difficulty|replace('_',' ')|title }}</td><td>{{ c.target_wpm }} WPM / {{ c.target_accuracy }}%</td>
+<td><form method='post' action='{{ url_for("admin.challenge_delete", challenge_id=c.id) }}' onsubmit='return confirm("Delete challenge?")'><input type='hidden' name='csrf_token' value='{{ csrf_token() }}'><button class='btn btn-outline-soft btn-sm' type='submit'>Delete</button></form></td></tr>
+{% else %}<tr><td colspan='5' class='text-muted'>No challenges found.</td></tr>{% endfor %}
+</tbody></table></div></div>
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

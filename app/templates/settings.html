@@ -1,0 +1,140 @@
+﻿{% extends "base.html" %}
+{% block title %}Settings - TYPEFLOW{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container-xl">
+    <div class="section-kicker">Account</div>
+    <h1 class="page-title">Settings</h1>
+    <p class="page-subtitle">Customize your typing experience and account preferences.</p>
+  </div>
+</section>
+<section class="page-section-sm pt-0">
+  <div class="container-xl">
+    <form method="post" class="row g-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if current_user.is_authenticated %}
+      <div class="col-lg-8">
+        <div class="panel mb-4">
+          <div class="panel-header"><div><h2 class="panel-title">Profile</h2><p class="panel-subtitle">Your basic account information.</p></div></div>
+          <div class="mb-3">
+            <label class="form-label">Full Name</label>
+            <input class="form-control" name="full_name" value="{{ current_user.full_name }}">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input class="form-control" value="{{ current_user.email }}" disabled>
+            <div class="input-hint">Email cannot be changed here.</div>
+          </div>
+          <div class="mb-0">
+            <label class="form-label">Bio</label>
+            <textarea class="form-control" name="bio" rows="3" placeholder="A short bio...">{{ current_user.bio or '' }}</textarea>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><div><h2 class="panel-title">Typing preferences</h2><p class="panel-subtitle">Defaults used when you start a new test.</p></div></div>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Default duration</label>
+              <select class="form-select" name="default_duration">
+                {% for s in [60,120,180,300,600] %}
+                <option value="{{ s }}" {{ 'selected' if settings.default_duration==s else '' }}>{{ s//60 }} min</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Default difficulty</label>
+              <select class="form-select" name="default_difficulty">
+                {% for d in ['easy','medium','hard','very_hard'] %}
+                <option value="{{ d }}" {{ 'selected' if settings.default_difficulty==d else '' }}>{{ d|replace('_',' ')|title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Default language</label>
+              <select class="form-select" name="default_language">
+                {% for l in ['english'] %}
+                <option value="{{ l }}" {{ 'selected' if settings.default_language==l else '' }}>{{ l|title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="panel mb-4">
+          <div class="panel-header"><div><h2 class="panel-title">Appearance</h2></div></div>
+          <div class="mb-3">
+            <label class="form-label">Theme</label>
+            <select class="form-select" name="theme">
+              <option value="light" {{ 'selected' if settings.theme=='light' else '' }}>Light</option>
+              <option value="dark" {{ 'selected' if settings.theme=='dark' else '' }}>Dark</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">UI font size</label>
+            <select class="form-select" name="font_size">
+              <option value="small" {{ 'selected' if settings.font_size=='small' else '' }}>Small</option>
+              <option value="medium" {{ 'selected' if settings.font_size=='medium' else '' }}>Medium</option>
+              <option value="large" {{ 'selected' if settings.font_size=='large' else '' }}>Large</option>
+            </select>
+          </div>
+          <div class="mb-0">
+            <label class="form-label">Typing text size</label>
+            <select class="form-select" name="typing_text_size">
+              <option value="small" {{ 'selected' if settings.typing_text_size=='small' else '' }}>Small</option>
+              <option value="medium" {{ 'selected' if settings.typing_text_size=='medium' else '' }}>Medium</option>
+              <option value="large" {{ 'selected' if settings.typing_text_size=='large' else '' }}>Large</option>
+            </select>
+          </div>
+        </div>
+      {% else %}
+      <div class="col-lg-5">
+      {% endif %}
+
+        <div class="panel">
+          <div class="panel-header"><div><h2 class="panel-title">Experience</h2></div></div>
+          {% if current_user.is_authenticated %}
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" name="keyboard_sounds" id="keyboardSounds" {{ 'checked' if settings.keyboard_sounds else '' }}>
+            <label class="form-check-label" for="keyboardSounds">Typing sound (old typewriter)</label>
+            <div class="input-hint">Plays a loud old typewriter click on every keystroke during tests. Uncheck to mute.</div>
+          </div>
+          {% else %}
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" id="guestKeyboardSounds" checked>
+            <label class="form-check-label" for="guestKeyboardSounds">Typing sound (old typewriter)</label>
+            <div class="input-hint" id="guestSoundNote">Plays a loud old typewriter click on every keystroke during tests. Saved automatically in this browser.</div>
+          </div>
+          {% endif %}
+          {% if current_user.is_authenticated %}
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" name="fullscreen_preference" id="fullscreenPref" {{ 'checked' if settings.fullscreen_preference else '' }}>
+            <label class="form-check-label" for="fullscreenPref">Prefer full-screen typing</label>
+          </div>
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" name="show_live_wpm" id="showLiveWpm" {{ 'checked' if settings.show_live_wpm else '' }}>
+            <label class="form-check-label" for="showLiveWpm">Show live WPM</label>
+          </div>
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" name="show_live_accuracy" id="showLiveAcc" {{ 'checked' if settings.show_live_accuracy else '' }}>
+            <label class="form-check-label" for="showLiveAcc">Show live accuracy</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="smooth_caret" id="smoothCaret" {{ 'checked' if settings.smooth_caret else '' }}>
+            <label class="form-check-label" for="smoothCaret">Smooth caret</label>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if current_user.is_authenticated %}
+      <div class="col-12">
+        <button class="btn btn-primary-soft" type="submit">Save Settings</button>
+      </div>
+      {% endif %}
+    </form>
+  </div>
+</section>
+{% endblock %}

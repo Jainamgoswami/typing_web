@@ -1,0 +1,110 @@
+﻿{% extends "base.html" %}
+{% block title %}Test History - TYPEFLOW{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container-xl">
+    <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+      <div>
+        <div class="section-kicker">Dashboard</div>
+        <h1 class="page-title">Test history</h1>
+        <p class="page-subtitle">Review and filter your past typing tests.</p>
+      </div>
+      <a href="{{ url_for('dashboard.export_csv') }}" class="btn btn-outline-soft">Export CSV</a>
+    </div>
+  </div>
+</section>
+<section class="page-section-sm pt-0">
+  <div class="container-xl">
+    <div class="panel mb-4">
+      <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-2">
+          <label class="form-label">Difficulty</label>
+          <select class="form-select" name="difficulty">
+            <option value="">All</option>
+            {% for d in ['easy','medium','hard','very_hard'] %}
+            <option value="{{ d }}" {{ 'selected' if filters.difficulty==d else '' }}>{{ d|replace('_',' ')|title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Language</label>
+          <select class="form-select" name="language">
+            <option value="">All</option>
+            {% for l in ['english'] %}
+            <option value="{{ l }}" {{ 'selected' if filters.language==l else '' }}>{{ l|title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Mode</label>
+          <select class="form-select" name="mode">
+            <option value="">All</option>
+            {% for m in ['timed','words','quote','sentence','custom','numbers','punctuation','code','endless'] %}
+            <option value="{{ m }}" {{ 'selected' if filters.mode==m else '' }}>{{ m|title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Duration</label>
+          <select class="form-select" name="duration">
+            <option value="">All</option>
+            {% for s in [60,120,180,300,600] %}
+            <option value="{{ s }}" {{ 'selected' if filters.duration==s|string else '' }}>{{ s//60 }} min</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">From</label>
+          <input type="date" class="form-control" name="date_from" value="{{ filters.date_from }}">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">To</label>
+          <input type="date" class="form-control" name="date_to" value="{{ filters.date_to }}">
+        </div>
+        <div class="col-12 d-flex gap-2">
+          <button class="btn btn-primary-soft" type="submit">Filter</button>
+          <a class="btn btn-outline-soft" href="{{ url_for('dashboard.history') }}">Reset</a>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel">
+      {% if results %}
+      <div class="table-wrap">
+        <table class="table-clean">
+          <thead><tr><th>Date</th><th>Mode</th><th>Difficulty</th><th>Language</th><th>Duration</th><th>WPM</th><th>Accuracy</th><th>Errors</th><th></th></tr></thead>
+          <tbody>
+            {% for r in results %}
+            <tr>
+              <td class="text-muted">{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+              <td>{{ r.mode|title }}</td>
+              <td>{{ r.difficulty|replace('_',' ')|title }}</td>
+              <td>{{ r.language|title }}</td>
+              <td>{{ r.duration_seconds // 60 }}m</td>
+              <td class="fw-semibold">{{ "%.1f"|format(r.wpm) }}</td>
+              <td>{{ "%.1f"|format(r.accuracy) }}%</td>
+              <td>{{ r.incorrect_chars }}</td>
+              <td><a href="{{ url_for('typing.result_detail', result_id=r.id) }}" class="btn btn-outline-soft btn-sm">View</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+        <div class="small-muted">Page {{ pagination.page }} of {{ pagination.pages or 1 }}</div>
+        <div class="d-flex gap-2">
+          {% if pagination.has_prev %}
+          <a class="btn btn-outline-soft btn-sm" href="{{ url_for('dashboard.history', page=pagination.prev_num, **filters) }}">Previous</a>
+          {% endif %}
+          {% if pagination.has_next %}
+          <a class="btn btn-outline-soft btn-sm" href="{{ url_for('dashboard.history', page=pagination.next_num, **filters) }}">Next</a>
+          {% endif %}
+        </div>
+      </div>
+      {% else %}
+      <div class="empty-state"><i class="fa-regular fa-clock"></i><p>No results found for these filters.</p></div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

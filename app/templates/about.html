@@ -1,0 +1,36 @@
+﻿{% extends "base.html" %}
+{% block title %}About - TYPEFLOW{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container-xl">
+    <div class="section-kicker">About</div>
+    <h1 class="page-title">Built for better typing</h1>
+    <p class="page-subtitle">TYPEFLOW helps you measure your typing speed, improve accuracy, and build consistent practice habits.</p>
+  </div>
+</section>
+<section class="page-section-sm pt-0">
+  <div class="container-xl">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="panel">
+          <h2 class="h5 fw-bold">What TYPEFLOW offers</h2>
+          <p class="text-muted">TYPEFLOW is a clean, professional typing platform with timed tests, difficulty-based passages, real-time feedback, analytics, lessons, challenges, and leaderboards. It is designed to make practice simple and effective.</p>
+          <h2 class="h5 fw-bold mt-4">How WPM is calculated</h2>
+          <p class="text-muted mb-2">Net WPM = (Correct characters / 5) / Time in minutes.</p>
+          <p class="text-muted mb-2">Gross WPM = (Total typed characters / 5) / Time in minutes.</p>
+          <p class="text-muted">Accuracy = (Correct typed characters / Total typed character attempts) × 100.</p>
+          <h2 class="h5 fw-bold mt-4">English only</h2>
+          <p class="text-muted mb-0">TYPEFLOW focuses exclusively on English typing, using the standard 5-characters-per-word WPM formula across all four difficulty levels.</p>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="panel">
+          <h2 class="h5 fw-bold">Get started</h2>
+          <p class="text-muted">Take a 1-minute test and see where you stand.</p>
+          <a href="{{ url_for('typing.test_setup') }}" class="btn btn-primary-soft">Start Typing Test</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

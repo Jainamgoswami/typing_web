@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Passage - TYPEFLOW Admin{% endblock %}
+{% block content %}
+<section class='admin-shell'>
+  <div class='container-xl'>
+    <div class='row g-4'>
+      <div class='col-lg-3'>
+        <div class='panel admin-sidebar'>
+          <div class='fw-bold mb-3'>Admin Panel</div>
+          <nav class='admin-nav'>
+            <a href='{{ url_for("admin.index") }}' class=''><i class='fa-solid fa-gauge'></i> Dashboard</a>
+            <a href='{{ url_for("admin.users") }}' class=''><i class='fa-solid fa-users'></i> Users</a>
+            <a href='{{ url_for("admin.passages") }}' class='active'><i class='fa-solid fa-file-lines'></i> Passages</a>
+            <a href='{{ url_for("admin.lessons") }}' class=''><i class='fa-solid fa-graduation-cap'></i> Lessons</a>
+            <a href='{{ url_for("admin.challenges") }}' class=''><i class='fa-solid fa-calendar-day'></i> Challenges</a>
+            <a href='{{ url_for("admin.achievements") }}' class=''><i class='fa-solid fa-trophy'></i> Achievements</a>
+            <a href='{{ url_for("admin.exercises") }}' class=''><i class='fa-solid fa-dumbbell'></i> Exercises</a>
+            <a href='{{ url_for("admin.settings") }}' class=''><i class='fa-solid fa-gear'></i> Settings</a>
+          </nav>
+        </div>
+      </div>
+      <div class='col-lg-9'>
+        
+<div class='mb-3'><div class='section-kicker'>Admin</div><h1 class='page-title mb-0'>{{ 'Edit' if passage else 'New' }} Passage</h1></div>
+<div class='panel'>
+  <form method='post'>
+    <input type='hidden' name='csrf_token' value='{{ csrf_token() }}'>
+    <div class='mb-3'><label class='form-label'>Title</label><input class='form-control' name='title' required value='{{ passage.title if passage else "" }}'></div>
+    <div class='mb-3'><label class='form-label'>Text</label><textarea class='form-control' name='text' rows='8' required>{{ passage.text if passage else "" }}</textarea></div>
+    <div class='row g-3'>
+      <div class='col-md-4'><label class='form-label'>Difficulty</label><select class='form-select' name='difficulty'>{% for d in ['easy','medium','hard','very_hard'] %}<option value='{{d}}' {{ 'selected' if passage and passage.difficulty==d else '' }}>{{d|replace('_',' ')|title}}</option>{% endfor %}</select></div>
+      <div class='col-md-4'><label class='form-label'>Language</label><select class='form-select' name='language'>{% for l in ['english'] %}<option value='{{l}}' {{ 'selected' if passage and passage.language==l else '' }}>{{l|title}}</option>{% endfor %}</select></div>
+      <div class='col-md-4'><label class='form-label'>Category</label><input class='form-control' name='category' value='{{ passage.category if passage else "General" }}'></div>
+    </div>
+    {% if passage %}
+    <div class='form-check mt-3'><input class='form-check-input' type='checkbox' name='is_active' id='isActive' {{ 'checked' if passage.is_active else '' }}><label class='form-check-label' for='isActive'>Active</label></div>
+    {% endif %}
+    <div class='mt-3 d-flex gap-2'><button class='btn btn-primary-soft' type='submit'>Save</button><a class='btn btn-outline-soft' href='{{ url_for("admin.passages") }}'>Cancel</a></div>
+  </form>
+</div>
+
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

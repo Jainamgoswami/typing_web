@@ -1,0 +1,31 @@
+﻿{% extends "base.html" %}
+{% block title %}Lessons - TYPEFLOW{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container-xl">
+    <div class="section-kicker">Learn</div>
+    <h1 class="page-title">Typing lessons</h1>
+    <p class="page-subtitle">Learn proper finger placement, build habits, and improve step by step.</p>
+  </div>
+</section>
+<section class="page-section-sm pt-0">
+  <div class="container-xl">
+    <div class="row g-4">
+      {% for lesson in lessons %}
+      <div class="col-md-6 col-lg-4">
+        <a class="panel lesson-card text-decoration-none" href="{{ url_for('lessons.detail', slug=lesson.slug) }}">
+          <div class="lesson-num">{% if lesson.id|string in completed %}<i class="fa-solid fa-check"></i>{% else %}{{ loop.index }}{% endif %}</div>
+          <div>
+            <h3>{{ lesson.title }}</h3>
+            <p>{{ lesson.description }}</p>
+            <div class="mt-2 small-muted"><i class="fa-regular fa-clock me-1"></i>{{ lesson.estimated_minutes }} min · {{ lesson.difficulty|title }}</div>
+          </div>
+        </a>
+      </div>
+      {% else %}
+      <div class="col-12"><div class="panel empty-state"><p class="mb-0">No lessons available yet.</p></div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
