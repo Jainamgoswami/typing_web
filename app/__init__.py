@@ -120,17 +120,27 @@ def create_app(config_name=None):
 
     @app.cli.command("create-admin")
     def create_admin_command():
-        """Create an admin user interactively."""
+        """Create an admin user interactively, or from ADMIN_* environment variables."""
         import getpass
-        full_name = input("Full name: ").strip()
-        username = input("Username: ").strip()
-        email = input("Email: ").strip().lower()
-        password = getpass.getpass("Password: ")
+        import os
+        env_ready = all(os.environ.get(k) for k in (
+            "ADMIN_FULL_NAME", "ADMIN_USERNAME", "ADMIN_EMAIL", "ADMIN_PASSWORD"
+        ))
+        if env_ready:
+            full_name = os.environ["ADMIN_FULL_NAME"].strip()
+            username = os.environ["ADMIN_USERNAME"].strip()
+            email = os.environ["ADMIN_EMAIL"].strip().lower()
+            password = os.environ["ADMIN_PASSWORD"]
+        else:
+            full_name = input("Full name: ").strip()
+            username = input("Username: ").strip()
+            email = input("Email: ").strip().lower()
+            password = getpass.getpass("Password: ")
         if not (full_name and username and email and password):
             print("All fields are required.")
             return
         if User.query.filter((User.username == username) | (User.email == email)).first():
-            print("User with that username or email already exists.")
+            print("User with that username or email already exists; skipping.")
             return
         user = User(full_name=full_name, username=username, email=email, is_admin=True)
         user.set_password(password)
