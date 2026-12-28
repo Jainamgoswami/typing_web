@@ -52,9 +52,10 @@
                 <li><a class="dropdown-item" href="{{ url_for('main.profile') }}">Profile</a></li>
                 <li><a class="dropdown-item" href="{{ url_for('main.settings') }}">Settings</a></li>
                 <li><a class="dropdown-item" href="{{ url_for('dashboard.history') }}">Test History</a></li>
-                {% if current_user.is_admin %}
+                {% if admin_session_active %}
                 <li><hr class="dropdown-divider"></li>
                 <li><a class="dropdown-item" href="{{ url_for('admin.index') }}">Admin Panel</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('admin.admin_logout') }}">Exit Admin</a></li>
                 {% endif %}
                 <li><hr class="dropdown-divider"></li>
                 <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">Logout</a></li>

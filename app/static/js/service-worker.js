@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'typeflow-offline-v5';
+﻿const CACHE_NAME = 'typeflow-offline-v6';
 const SHELL_ASSETS = [
   '/',
   '/test/setup',

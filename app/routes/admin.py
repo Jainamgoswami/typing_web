@@ -1,10 +1,11 @@
 ﻿from datetime import date, datetime
 from functools import wraps
-from flask import Blueprint, render_template, request, redirect, url_for, flash, abort
-from flask_login import login_required, current_user
+from flask import Blueprint, current_app, render_template, request, redirect, url_for, flash, abort, session
+from flask_login import login_required, current_user, login_user
 from ..extensions import db
 from ..models import User, TypingPassage, Lesson, DailyChallenge, Achievement, TestResult, PracticeExercise
 from ..services.paragraph_service import normalize_difficulty, normalize_language
+from ..services.security import is_owner_admin, rate_limit
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
@@ -13,10 +14,49 @@ def admin_required(fn):
     @wraps(fn)
     @login_required
     def wrapper(*args, **kwargs):
-        if not current_user.is_admin:
+        # Two independent checks: owner identity AND a separate admin sign-in session.
+        if not is_owner_admin(current_user) or not session.get("admin_authorized"):
             abort(403)
         return fn(*args, **kwargs)
     return wrapper
+
+
+@admin_bp.route("/login", methods=["GET", "POST"])
+@rate_limit(8, 300)
+def admin_login():
+    """Separate owner-only sign-in; normal sign-up accounts can never reach the panel."""
+    owner_email = (current_app.config.get("OWNER_EMAIL") or "").strip().lower()
+    if current_user.is_authenticated and is_owner_admin(current_user) and session.get("admin_authorized"):
+        return redirect(url_for("admin.index"))
+    if request.method == "POST":
+        identifier = (request.form.get("identifier") or "").strip().lower()
+        password = request.form.get("password") or ""
+        user = User.query.filter((User.email == identifier) | (User.username == identifier)).first()
+        if (
+            not user
+            or not owner_email
+            or (user.email or "").strip().lower() != owner_email
+            or not user.check_password(password)
+            or not user.is_active_account
+        ):
+            flash("Invalid admin credentials.", "danger")
+            return render_template("admin/login.html"), 401
+        if not user.is_admin:
+            user.is_admin = True
+            db.session.commit()
+        login_user(user)
+        session["admin_authorized"] = True
+        session.permanent = False  # admin session ends when the browser closes
+        flash("Admin session started.", "success")
+        return redirect(url_for("admin.index"))
+    return render_template("admin/login.html")
+
+
+@admin_bp.route("/logout")
+def admin_logout():
+    session.pop("admin_authorized", None)
+    flash("Admin session ended.", "info")
+    return redirect(url_for("main.home"))
 
 
 @admin_bp.route("/")
@@ -46,19 +86,6 @@ def users():
         query = query.filter((User.username.ilike(like)) | (User.email.ilike(like)) | (User.full_name.ilike(like)))
     users = query.order_by(User.created_at.desc()).all()
     return render_template("admin/users.html", users=users, q=q)
-
-
-@admin_bp.route("/users/<int:user_id>/toggle-admin", methods=["POST"])
-@admin_required
-def toggle_admin(user_id):
-    user = User.query.get_or_404(user_id)
-    if user.id == current_user.id:
-        flash("You cannot change your own admin status.", "warning")
-        return redirect(url_for("admin.users"))
-    user.is_admin = not user.is_admin
-    db.session.commit()
-    flash("User role updated.", "success")
-    return redirect(url_for("admin.users"))
 
 
 @admin_bp.route("/users/<int:user_id>/toggle-active", methods=["POST"])

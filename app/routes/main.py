@@ -9,12 +9,6 @@ main_bp = Blueprint("main", __name__)
 
 
 @main_bp.route("/")
-def root():
-    # Always open the site with a concrete file name in the address bar (/index.html)
-    return redirect(url_for("main.home"), code=302)
-
-
-@main_bp.route("/index.html")
 def home():
     # Leaderboard preview (top 5 all-time by best wpm)
     leaderboard_preview = (
@@ -52,6 +46,12 @@ def home():
         "best_speed": round(db.session.query(db.func.max(TestResult.wpm)).filter(TestResult.is_valid == True).scalar() or 0, 1),
     }
     return render_template("home.html", leaderboard_preview=preview_rows, daily_challenge=daily, stats=stats)
+
+
+@main_bp.route("/index.html")
+def legacy_index():
+    # Keep old links/bookmarks working while serving the homepage at the clean root URL.
+    return redirect(url_for("main.home"), code=301)
 
 
 @main_bp.route("/about")

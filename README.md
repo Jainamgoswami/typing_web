@@ -91,7 +91,12 @@ The app also creates missing tables on normal startup, so `init-db` is optional 
 
 ### Creating the first administrator
 
-`flask --app run.py create-admin` prompts for full name, username, email, and password using `getpass` (input is hidden). There is **no default admin account or password**. Only users with `is_admin=True` can access `/admin/`.
+`flask --app run.py create-admin` prompts for full name, username, email, and password using `getpass` (input is hidden). There is **no default admin account or password**.
+
+Admin access is owner-only and strictly separated from normal accounts:
+- Set `ADMIN_EMAIL` in the environment to the owner's email; only that email can ever be an admin (sign-ups are always normal users and cannot grant themselves admin rights).
+- The admin panel requires a **separate owner sign-in at `/admin/login`** in addition to the owner account, and admins can sign out of it with `/admin/logout`.
+- `create-admin` also supports non-interactive bootstrap via `ADMIN_FULL_NAME`, `ADMIN_USERNAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` (used by the Render build command), and removes admin flags from any non-owner account.
 
 ---
 
@@ -103,6 +108,7 @@ The app also creates missing tables on normal startup, so `init-db` is optional 
 | `FLASK_ENV` | `development` or `production` (defaults to development) |
 | `SECRET_KEY` | Strong random secret for sessions, CSRF, and reset tokens. **Change this before use.** |
 | `DATABASE_URL` | SQLAlchemy URI. Defaults to `sqlite:///typeflow.db` which resolves to `instance/typeflow.db`. |
+| `ADMIN_EMAIL` | Owner email for the single administrator account and `/admin/login` (optional locally; required in production). |
 | `MAIL_SERVER` | SMTP host for password reset emails (optional) |
 | `MAIL_PORT` | SMTP port (default `587`) |
 | `MAIL_USE_TLS` | `true` / `false` (default `true`) |
@@ -219,6 +225,6 @@ TYPEFLOW/
 - CSRF tokens protect all forms and JSON POST requests (`X-CSRFToken`).
 - SQLAlchemy ORM parameterization prevents SQL injection; Jinja2 autoescaping prevents XSS.
 - Session cookies are `HttpOnly`, `SameSite=Lax`, and `Secure` in production.
-- Role-based access control protects `/admin/`; rate limiting is applied to authentication endpoints.
+- Owner-only admin panel with a separate `/admin/login` session; sign-ups can never become admins; rate limiting is applied to login, registration, password reset, and admin sign-in.
 - Input validation enforces duration (1–30 min), difficulty, language, and mode values.
 - 404/403/500 error handlers render dedicated templates without leaking stack traces.

@@ -9,24 +9,25 @@
       <form method="post">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="mb-3">
-          <label class="form-label">Full Name</label>
-          <input class="form-control" name="full_name" type="text" required placeholder="Your name">
+          <label class="form-label" for="reg-name">Full Name</label>
+          <input class="form-control" id="reg-name" name="full_name" type="text" required autocomplete="name" placeholder="Your name">
         </div>
         <div class="mb-3">
-          <label class="form-label">Username</label>
-          <input class="form-control" name="username" type="text" required placeholder="Choose a username" minlength="3">
+          <label class="form-label" for="reg-username">Username</label>
+          <input class="form-control" id="reg-username" name="username" type="text" required autocomplete="username" placeholder="Choose a username" minlength="3">
         </div>
         <div class="mb-3">
-          <label class="form-label">Email</label>
-          <input class="form-control" name="email" type="email" required placeholder="you@example.com">
+          <label class="form-label" for="reg-email">Email</label>
+          <input class="form-control" id="reg-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
         </div>
         <div class="mb-3">
-          <label class="form-label">Password</label>
-          <input class="form-control" name="password" type="password" required minlength="8" placeholder="At least 8 characters">
+          <label class="form-label" for="reg-password">Password</label>
+          <input class="form-control" id="reg-password" name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="8+ characters, letters and numbers">
+          <div class="form-text">Use at least 8 characters with both letters and numbers.</div>
         </div>
         <div class="mb-3">
-          <label class="form-label">Confirm Password</label>
-          <input class="form-control" name="confirm_password" type="password" required minlength="8" placeholder="Repeat password">
+          <label class="form-label" for="reg-confirm">Confirm Password</label>
+          <input class="form-control" id="reg-confirm" name="confirm_password" type="password" required minlength="8" autocomplete="new-password" placeholder="Repeat password">
         </div>
         <button class="btn btn-primary-soft w-100" type="submit">Create Account</button>
       </form>

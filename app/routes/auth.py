@@ -1,5 +1,5 @@
 ﻿from datetime import datetime
-from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app
+from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app, session
 from flask_login import login_user, logout_user, current_user, login_required
 from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 from ..extensions import db
@@ -41,7 +41,7 @@ def _send_reset_email(user, reset_url):
 
 
 @auth_bp.route("/register", methods=["GET", "POST"])
-@rate_limit(20, 60)
+@rate_limit(10, 60)
 def register():
     if current_user.is_authenticated:
         return redirect(url_for("dashboard.index"))
@@ -57,13 +57,18 @@ def register():
             errors.append("Full name is required.")
         if len(username) < 3:
             errors.append("Username must be at least 3 characters.")
-        if not email or "@" not in email:
+        if not email or "@" not in email or "." not in email.split("@")[-1]:
             errors.append("A valid email is required.")
-        if len(password) < 8:
-            errors.append("Password must be at least 8 characters.")
+        if len(password) < 8 or not any(c.isalpha() for c in password) or not any(c.isdigit() for c in password):
+            errors.append("Password must be at least 8 characters and include both letters and numbers.")
         if password != confirm:
             errors.append("Passwords do not match.")
-        if User.query.filter_by(username=username).first():
+        if not any(c.isalnum() for c in username):
+            errors.append("Username must contain letters or numbers.")
+        owner_email = (current_app.config.get("OWNER_EMAIL") or "").strip().lower()
+        if owner_email and email == owner_email:
+            errors.append("Email is already registered.")
+        elif User.query.filter_by(username=username).first():
             errors.append("Username is already taken.")
         if User.query.filter_by(email=email).first():
             errors.append("Email is already registered.")
@@ -73,7 +78,8 @@ def register():
                 flash(e, "danger")
             return render_template("register.html"), 400
 
-        user = User(full_name=full_name, username=username, email=email)
+        # Sign-ups are ALWAYS normal users; admin rights are never self-assignable.
+        user = User(full_name=full_name, username=username, email=email, is_admin=False)
         user.set_password(password)
         db.session.add(user)
         db.session.flush()
@@ -89,7 +95,7 @@ def register():
 
 
 @auth_bp.route("/login", methods=["GET", "POST"])
-@rate_limit(30, 60)
+@rate_limit(10, 60)
 def login():
     if current_user.is_authenticated:
         return redirect(url_for("dashboard.index"))
@@ -108,10 +114,11 @@ def login():
 
         user.last_login_at = datetime.utcnow()
         db.session.commit()
+        session.pop("admin_authorized", None)  # normal login never grants admin access
         login_user(user, remember=remember)
         flash("Logged in successfully.", "success")
-        next_url = request.args.get("next")
-        if next_url and next_url.startswith("/"):
+        next_url = request.form.get("next") or request.args.get("next")
+        if next_url and next_url.startswith("/") and not next_url.startswith("//"):
             return redirect(next_url)
         return redirect(url_for("dashboard.index"))
 
@@ -121,6 +128,7 @@ def login():
 @auth_bp.route("/logout")
 @login_required
 def logout():
+    session.pop("admin_authorized", None)
     logout_user()
     flash("You have been logged out.", "info")
     return redirect(url_for("main.home"))
@@ -163,8 +171,8 @@ def reset_password(token):
     if request.method == "POST":
         password = request.form.get("password") or ""
         confirm = request.form.get("confirm_password") or ""
-        if len(password) < 8:
-            flash("Password must be at least 8 characters.", "danger")
+        if len(password) < 8 or not any(c.isalpha() for c in password) or not any(c.isdigit() for c in password):
+            flash("Password must be at least 8 characters and include both letters and numbers.", "danger")
             return render_template("reset_password.html")
         if password != confirm:
             flash("Passwords do not match.", "danger")

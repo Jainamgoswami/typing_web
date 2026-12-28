@@ -33,6 +33,8 @@ class Config:
     PERMANENT_SESSION_LIFETIME = timedelta(days=7)
     MAX_CONTENT_LENGTH = 2 * 1024 * 1024
     APP_NAME = "TYPEFLOW"
+    # Only this email (set via ADMIN_EMAIL in the deployment environment) can ever be the site owner/admin.
+    OWNER_EMAIL = os.environ.get("ADMIN_EMAIL", "admin@example.com").strip().lower()
     DEFAULT_TEST_DURATION = 60
     DEFAULT_DIFFICULTY = "easy"
     DEFAULT_LANGUAGE = "english"

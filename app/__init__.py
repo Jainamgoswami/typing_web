@@ -92,7 +92,9 @@ def create_app(config_name=None):
 
     @app.context_processor
     def inject_globals():
+        from flask import session
         from flask_login import current_user
+        from .services.security import is_owner_admin
         theme = "light"
         user_settings = None
         if current_user.is_authenticated:
@@ -104,6 +106,7 @@ def create_app(config_name=None):
             "app_name": app.config.get("APP_NAME", "TYPEFLOW"),
             "active_theme": theme,
             "user_settings": user_settings,
+            "admin_session_active": bool(session.get("admin_authorized") and is_owner_admin(current_user)),
         }
 
     @app.errorhandler(404)
@@ -139,6 +142,12 @@ def create_app(config_name=None):
         if not (full_name and username and email and password):
             print("All fields are required.")
             return
+        owner_email = (app.config.get("OWNER_EMAIL") or "").strip().lower()
+        if email != owner_email:
+            print(f"Refused: only the configured owner email ({owner_email or 'unset'}) can be an admin.")
+            return
+        # Guarantee that no other account retains admin privileges.
+        User.query.filter(User.is_admin.is_(True), User.email != owner_email).update({"is_admin": False})
         if User.query.filter((User.username == username) | (User.email == email)).first():
             print("User with that username or email already exists; skipping.")
             return

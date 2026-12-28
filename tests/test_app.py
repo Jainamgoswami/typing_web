@@ -1,5 +1,5 @@
 ﻿def test_home_page(client):
-    res = client.get("/index.html")
+    res = client.get("/")
     assert res.status_code == 200
     assert b"Improve Your Typing Speed." in res.data
 
@@ -133,20 +133,60 @@ def test_leaderboard(client, seed, user, app):
 
 
 def test_admin_access_control(client, user, admin):
-    # regular user gets 403
+    # regular user gets 403 (both on normal login and on the separate admin login)
     client.post("/auth/login", data={"identifier": "tester", "password": "secretpassword"})
     assert client.get("/admin/").status_code == 403
+    assert client.post("/admin/login", data={"identifier": "tester", "password": "secretpassword"}).status_code == 401
+    assert client.get("/admin/").status_code == 403
     client.get("/auth/logout")
-    # admin can access
-    client.post("/auth/login", data={"identifier": "adminuser", "password": "adminpassword"})
+    # owner login via normal /auth/login does NOT open admin panel
+    client.post("/auth/login", data={"identifier": "admin@example.com", "password": "adminpassword"})
+    assert client.get("/admin/").status_code == 403
+    client.get("/auth/logout")
+    # separate admin sign-in grants access
+    client.post("/admin/login", data={"identifier": "admin@example.com", "password": "adminpassword"})
     assert client.get("/admin/").status_code == 200
     assert client.get("/admin/passages").status_code == 200
     assert client.get("/admin/passages/new").status_code == 200
     assert client.get("/admin/settings").status_code == 200
+    client.get("/admin/logout")
+    assert client.get("/admin/").status_code == 403
+
+
+def test_signup_never_grants_admin(client, admin, app):
+    from app.models import User
+    res = client.post("/auth/register", data={
+        "full_name": "New Person", "username": "newperson", "email": "newperson@example.com",
+        "password": "password123", "confirm_password": "password123",
+    }, follow_redirects=True)
+    assert res.status_code == 200
+    with app.app_context():
+        u = User.query.filter_by(username="newperson").first()
+        assert u is not None and u.is_admin is False
+    assert client.get("/admin/").status_code == 403
+    assert client.get("/admin/login").status_code == 200
+    # No privilege-escalation endpoint exists
+    assert client.post("/admin/users/1/toggle-admin").status_code in (302, 403, 404)
+
+
+def test_forged_admin_flag_blocked(client, app):
+    from app.extensions import db
+    from app.models import User, UserSettings, UserProgress
+    with app.app_context():
+        u = User(full_name="Sneaky", username="sneaky", email="sneaky@example.com", is_admin=True)
+        u.set_password("password123")
+        db.session.add(u)
+        db.session.flush()
+        db.session.add(UserSettings(user_id=u.id))
+        db.session.add(UserProgress(user_id=u.id))
+        db.session.commit()
+    client.post("/auth/login", data={"identifier": "sneaky", "password": "password123"})
+    assert client.get("/admin/").status_code == 403
+    assert client.post("/admin/login", data={"identifier": "sneaky", "password": "password123"}).status_code == 401
 
 
 def test_admin_add_passage(client, admin):
-    client.post("/auth/login", data={"identifier": "adminuser", "password": "adminpassword"})
+    client.post("/admin/login", data={"identifier": "admin@example.com", "password": "adminpassword"})
     res = client.post("/admin/passages/new", data={
         "title": "Admin Added", "text": "A brand new passage for very hard practice; with punctuation (and details): truly challenging.",
         "difficulty": "very_hard", "language": "english", "category": "Complex technical writing",
@@ -158,7 +198,7 @@ def test_admin_add_passage(client, admin):
 
 def test_all_main_routes(client, seed):
     routes = [
-        "/index.html", "/about", "/test/setup", "/test", "/practice/", "/lessons/",
+        "/", "/about", "/test/setup", "/test", "/practice/", "/lessons/",
         "/lessons/introduction-to-typing", "/challenges/", "/leaderboard/",
         "/manifest.webmanifest", "/service-worker.js",
     ]
@@ -205,14 +245,42 @@ def test_typing_sound_asset_and_guest_settings(client):
 
 def test_index_html_url_and_security_headers(client):
     res = client.get("/")
-    assert res.status_code == 302
-    assert res.headers["Location"].endswith("/index.html")
-    home = client.get("/index.html")
-    assert home.status_code == 200
+    assert res.status_code == 200
+    # old /index.html keeps working but redirects to clean root URL
+    legacy = client.get("/index.html")
+    assert legacy.status_code == 301
+    assert legacy.headers["Location"].endswith("/")
     assert res.headers.get("X-Content-Type-Options") == "nosniff"
     assert res.headers.get("X-Frame-Options") == "DENY"
     assert "Content-Security-Policy" in res.headers
     assert "Referrer-Policy" in res.headers
+
+
+def test_login_signup_hardening(client, app):
+    from app.models import User
+    # Weak password rejected on sign-up
+    res = client.post("/auth/register", data={
+        "full_name": "Weak Pass", "username": "weakpass", "email": "weak@example.com",
+        "password": "onlyletters", "confirm_password": "onlyletters",
+    })
+    assert res.status_code == 400
+    with app.app_context():
+        assert User.query.filter_by(username="weakpass").first() is None
+    # Valid sign-up works and is a normal user
+    res = client.post("/auth/register", data={
+        "full_name": "Good Pass", "username": "goodpass", "email": "good@example.com",
+        "password": "letters123", "confirm_password": "letters123",
+    }, follow_redirects=True)
+    assert res.status_code == 200
+    with app.app_context():
+        assert User.query.filter_by(username="goodpass").first().is_admin is False
+    client.get("/auth/logout")
+    # Open-redirect next parameter is refused
+    res = client.post("/auth/login?next=//evil.example.com", data={
+        "identifier": "goodpass", "password": "letters123",
+    })
+    assert res.status_code == 302
+    assert "evil.example.com" not in res.headers["Location"]
 
 
 def test_postgres_url_normalization():
