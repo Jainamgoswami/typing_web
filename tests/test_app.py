@@ -200,7 +200,7 @@ def test_all_main_routes(client, seed):
     routes = [
         "/", "/about", "/test/setup", "/test", "/practice/", "/lessons/",
         "/lessons/introduction-to-typing", "/challenges/", "/leaderboard/",
-        "/manifest.webmanifest", "/service-worker.js",
+        "/manifest.webmanifest", "/service-worker.js", "/robots.txt", "/sitemap.xml",
     ]
     for r in routes:
         assert client.get(r).status_code == 200, r
@@ -250,6 +250,13 @@ def test_index_html_url_and_security_headers(client):
     legacy = client.get("/index.html")
     assert legacy.status_code == 301
     assert legacy.headers["Location"].endswith("/")
+    robots = client.get("/robots.txt")
+    assert robots.status_code == 200
+    assert b"Disallow: /admin/" in robots.data
+    assert b"Sitemap:" in robots.data
+    sitemap = client.get("/sitemap.xml")
+    assert sitemap.status_code == 200
+    assert b"<urlset" in sitemap.data and b"<loc>" in sitemap.data
     assert res.headers.get("X-Content-Type-Options") == "nosniff"
     assert res.headers.get("X-Frame-Options") == "DENY"
     assert "Content-Security-Policy" in res.headers

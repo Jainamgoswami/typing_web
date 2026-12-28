@@ -107,6 +107,7 @@ def create_app(config_name=None):
             "active_theme": theme,
             "user_settings": user_settings,
             "admin_session_active": bool(session.get("admin_authorized") and is_owner_admin(current_user)),
+            "google_site_verification": app.config.get("GOOGLE_SITE_VERIFICATION", ""),
         }
 
     @app.errorhandler(404)

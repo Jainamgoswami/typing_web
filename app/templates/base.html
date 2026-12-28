@@ -6,6 +6,7 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <meta name="description" content="TYPEFLOW - Test your typing speed, build accuracy, and become a better typist through daily practice.">
   <meta name="theme-color" content="#4F6BED">
+  {% if google_site_verification %}<meta name="google-site-verification" content="{{ google_site_verification }}">{% endif %}
   <title>{% block title %}TYPEFLOW{% endblock %}</title>
   <link rel="canonical" href="{{ url_for('main.home', _external=True) }}">
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/icon.svg') }}">

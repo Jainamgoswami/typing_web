@@ -35,6 +35,8 @@ class Config:
     APP_NAME = "TYPEFLOW"
     # Only this email (set via ADMIN_EMAIL in the deployment environment) can ever be the site owner/admin.
     OWNER_EMAIL = os.environ.get("ADMIN_EMAIL", "admin@example.com").strip().lower()
+    # Google Search Console HTML tag verification token (optional, set in production env)
+    GOOGLE_SITE_VERIFICATION = os.environ.get("GOOGLE_SITE_VERIFICATION", "").strip()
     DEFAULT_TEST_DURATION = 60
     DEFAULT_DIFFICULTY = "easy"
     DEFAULT_LANGUAGE = "english"

@@ -1,5 +1,5 @@
-﻿from datetime import date
-from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify, current_app, send_from_directory
+﻿from datetime import date, datetime
+from flask import Blueprint, Response, render_template, request, redirect, url_for, flash, jsonify, current_app, send_from_directory
 from flask_login import current_user, login_required
 from ..extensions import db
 from ..models import TypingPassage, TestResult, DailyChallenge, UserSettings
@@ -114,3 +114,45 @@ def service_worker():
 @main_bp.route("/manifest.webmanifest")
 def manifest():
     return send_from_directory(current_app.static_folder, "manifest.webmanifest", mimetype="application/manifest+json")
+
+
+@main_bp.route("/robots.txt")
+def robots():
+    lines = [
+        "User-agent: *",
+        "Allow: /",
+        "Disallow: /admin/",
+        "Disallow: /auth/",
+        "Disallow: /dashboard/",
+        "Disallow: /settings",
+        "Disallow: /profile",
+        "",
+        f"Sitemap: {url_for('main.sitemap', _external=True)}",
+    ]
+    return Response("\n".join(lines), mimetype="text/plain")
+
+
+@main_bp.route("/sitemap.xml")
+def sitemap():
+    urls = [
+        url_for("main.home", _external=True),
+        url_for("main.about", _external=True),
+        url_for("typing.test_setup", _external=True),
+        url_for("practice.index", _external=True),
+        url_for("lessons.index", _external=True),
+        url_for("challenges.index", _external=True),
+        url_for("leaderboard.index", _external=True),
+    ]
+    try:
+        from ..models import Lesson
+        for lesson in Lesson.query.filter_by(is_published=True).all():
+            urls.append(url_for("lessons.detail", slug=lesson.slug, _external=True))
+    except Exception:
+        pass
+    today = datetime.utcnow().strftime("%Y-%m-%d")
+    body = ['<?xml version="1.0" encoding="UTF-8"?>',
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for u in urls:
+        body.append(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq></url>")
+    body.append("</urlset>")
+    return Response("\n".join(body), mimetype="application/xml")
